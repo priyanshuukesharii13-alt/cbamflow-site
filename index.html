@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CBAMFLOW — Supplier Emissions &amp; CBAM Evidence Intelligence</title>
-  <meta name="description" content="Decision-support and supplier evidence readiness for EU CBAM importers and customs intermediaries: multi-entity consolidation, Operator Emissions Report V1.0 gap audits, TARIC/EEA checks, and 2026-2028 exposure modeling." />
+  <title>CBAMFLOW — Simplify CBAM Supplier Evidence Management</title>
+  <meta name="description" content="Consolidate EU CBAM import records, identify missing supplier emissions evidence, flag TARIC discrepancies, model illustrative carbon-cost exposure, and prepare compliance packages." />
+  <link rel="canonical" href="https://priyanshuukesharii13-alt.github.io/cbamflow-site/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="CBAMFLOW — Supplier Emissions &amp; CBAM Evidence Intelligence" />
-  <meta property="og:description" content="Consolidate multi-entity EU CBAM imports, audit supplier emissions evidence against the Dec 2026 Operator Template V1.0, and quantify 2026-2028 default mark-up exposure." />
+  <meta property="og:url" content="https://priyanshuukesharii13-alt.github.io/cbamflow-site/" />
+  <meta property="og:title" content="CBAMFLOW — Simplify CBAM Supplier Evidence Management" />
+  <meta property="og:description" content="Consolidate import records, track missing supplier emissions evidence, and prepare structured EU CBAM packages with transparent regulatory boundaries." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2428'/%3E%3Cpath d='M7 16c0-5 4-9 9-9h7v4h-7a5 5 0 0 0 0 10h7v4h-7c-5 0-9-4-9-9z' fill='%23d95f24'/%3E%3Ccircle cx='21' cy='16' r='3' fill='%23f8f6f1'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -21,6 +23,12 @@
       --accent-hover: #eb6f32;
       --chip: #3b2a22;
       --chip-text: #ffd4bd;
+      --ok-bg: #22352b;
+      --ok-text: #b7e4c7;
+      --warn-bg: #3b2d1f;
+      --warn-text: #fde2b8;
+      --err-bg: #442323;
+      --err-text: #ffd1d1;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -32,7 +40,7 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    button, input, select {
+    button, input, select, textarea {
       font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     }
     h1, h2, h3, .brand {
@@ -41,120 +49,147 @@
     }
     a { color: var(--accent-hover); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .table-scroll:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
-    .wrap { width: min(100%, 1120px); margin: 0 auto; padding: clamp(20px, 4vw, 40px) clamp(16px, 3vw, 28px) 64px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px;
+      background: var(--accent); color: var(--ivory); padding: 8px 14px; border-radius: 6px; z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+    .wrap { width: min(100%, 1160px); margin: 0 auto; padding: clamp(18px, 3.5vw, 36px) clamp(16px, 3vw, 28px) 64px; }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 14px; padding-bottom: 18px; margin-bottom: clamp(24px, 4vw, 42px);
+      gap: 14px; padding-bottom: 16px; margin-bottom: clamp(22px, 3.5vw, 38px);
       border-bottom: 1px solid var(--border);
     }
     .brand-link {
       display: inline-flex; align-items: center; gap: 10px;
       font-weight: 700; font-size: 18px; color: var(--ivory);
-      text-decoration: none;
     }
     .brand-link:hover { text-decoration: none; color: var(--ivory); }
-    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 13.5px; }
     .nav-links a { color: var(--muted); font-weight: 500; }
     .nav-links a:hover { color: var(--ivory); text-decoration: none; }
     .tag {
       display: inline-block; background: var(--chip); color: var(--chip-text);
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
       border: 1px solid #593b2d;
     }
-    .hero { padding: 8px 0 10px; }
-    h1 {
-      font-size: clamp(2rem, 4.3vw, 3.1rem); line-height: 1.14;
-      margin: 14px 0 16px; max-width: 850px;
-    }
-    .lead { font-size: clamp(1rem, 1.4vw, 1.12rem); color: var(--muted); max-width: 760px; margin: 0 0 24px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+    .hero { padding: 6px 0 8px; }
+    h1 { font-size: clamp(2rem, 4.4vw, 3.15rem); line-height: 1.13; margin: 14px 0 14px; max-width: 840px; }
+    .lead { font-size: clamp(1rem, 1.4vw, 1.12rem); color: var(--muted); max-width: 780px; margin: 0 0 22px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 11px 18px; border-radius: 9px; font-weight: 600; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      padding: 10px 18px; border-radius: 9px; font-weight: 600; font-size: 14px;
       transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
     }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 7px; }
     .btn-primary { background: var(--accent); color: var(--ivory); border: 1px solid var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); text-decoration: none; transform: translateY(-1px); }
     .btn-secondary { background: var(--card); color: var(--ivory); border: 1px solid var(--border); }
     .btn-secondary:hover { background: var(--surface-alt); border-color: var(--accent); text-decoration: none; transform: translateY(-1px); }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; margin: 22px 0 44px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; margin: 20px 0 38px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: clamp(16px, 2.4vw, 22px);
-      transition: border-color 0.18s ease, background-color 0.18s ease;
+      padding: clamp(16px, 2.2vw, 22px); transition: border-color 0.18s ease, background-color 0.18s ease;
     }
     .card:hover { border-color: var(--accent); background: var(--surface-alt); }
-    .stat-v { font-size: clamp(1.4rem, 2.2vw, 1.7rem); font-weight: 700; color: var(--ivory); font-variant-numeric: tabular-nums; }
+    .stat-v { font-size: clamp(1.35rem, 2.1vw, 1.65rem); font-weight: 700; color: var(--ivory); font-variant-numeric: tabular-nums; }
     .stat-k { font-size: 13px; color: var(--muted); margin-top: 6px; }
-    section { margin-top: clamp(36px, 5vw, 56px); }
-    h2 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); margin: 0 0 10px; }
-    .section-sub { color: var(--muted); margin: 0 0 20px; max-width: 760px; font-size: 15px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px; }
+    section { margin-top: clamp(38px, 5vw, 56px); }
+    h2 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); margin: 0 0 8px; }
+    .section-sub { color: var(--muted); margin: 0 0 18px; max-width: 820px; font-size: 14.5px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr)); gap: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
-    .step-num {
-      display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent-hover);
-      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
-    }
-    h3 { margin: 0 0 10px; font-size: 1.12rem; color: var(--ivory); }
-    ul { padding-left: 18px; margin: 0; color: var(--ivory); }
-    li { margin-bottom: 8px; color: #e8e4dc; }
-    .calc-shell {
+    .step-num { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent-hover); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    h3 { margin: 0 0 8px; font-size: 1.1rem; color: var(--ivory); }
+    ul { padding-left: 18px; margin: 0; }
+    li { margin-bottom: 7px; color: #e8e4dc; }
+    .panel {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: clamp(18px, 3vw, 26px);
+      padding: clamp(16px, 2.8vw, 26px);
     }
-    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; align-items: end; }
-    .field label { display: block; font-size: 13px; color: var(--ivory); font-weight: 600; margin-bottom: 6px; }
-    .field input, .field select {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
+    .demo-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 16px; font-size: 13px; color: var(--muted);
+    }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .filter-btn {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--ivory); }
+    .filter-btn[aria-pressed="true"] { background: var(--accent); color: var(--ivory); border-color: var(--accent); }
+    .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); color: var(--ivory); font-weight: 600; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .pill-err { background: var(--err-bg); color: var(--err-text); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; align-items: end; }
+    .field label { display: block; font-size: 13px; color: var(--ivory); font-weight: 600; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
       border: 1px solid var(--border); background: #161a1d; color: var(--ivory);
-      font-size: 15px; font-variant-numeric: tabular-nums;
+      font-size: 14px; font-variant-numeric: tabular-nums;
     }
-    .calc-results {
+    .field textarea { min-height: 82px; resize: vertical; }
+    .check-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .check-item { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--ivory); cursor: pointer; }
+    .check-item input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .results-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-      gap: 12px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border);
+      gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
     }
-    .res-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .res-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 13px; }
     .res-box.highlight { border-color: var(--accent); background: var(--surface-alt); }
     .res-lbl { font-size: 12px; color: var(--muted); }
-    .res-val { font-size: 1.35rem; font-weight: 700; color: var(--ivory); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .res-val { font-size: 1.3rem; font-weight: 700; color: var(--ivory); margin-top: 4px; font-variant-numeric: tabular-nums; }
     .res-box.highlight .res-val { color: var(--chip-text); }
-    .price-banner {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-      gap: 14px; margin-bottom: 16px;
+    .meta-box {
+      margin-top: 16px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; font-size: 13px; color: var(--muted);
     }
-    .price-v { font-size: 1.6rem; font-weight: 700; color: var(--ivory); font-variant-numeric: tabular-nums; }
-    .price-note { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .meta-box p { margin: 4px 0; }
+    .pre-box {
+      background: #161a1d; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; color: var(--ivory); white-space: pre-wrap; overflow-x: auto; margin-top: 12px;
+    }
+    .callout {
+      margin-top: 18px; background: var(--surface-alt); border-left: 4px solid var(--accent);
+      padding: 14px 18px; border-radius: 8px; font-size: 13.5px; color: var(--ivory);
+    }
+    .status-msg { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 13.5px; display: none; }
+    .status-msg.show { display: block; }
+    .status-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #355d47; }
+    .status-err { background: var(--err-bg); color: var(--err-text); border: 1px solid #753939; }
+    .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
     .faq-list { display: grid; gap: 10px; }
-    details {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px 18px; transition: border-color 0.18s ease;
-    }
+    details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; transition: border-color 0.18s ease; }
     details:hover { border-color: var(--accent); }
     details[open] { border-color: var(--accent); background: var(--surface-alt); }
-    summary {
-      cursor: pointer; font-weight: 600; color: var(--ivory);
-      list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    }
+    summary { cursor: pointer; font-weight: 600; color: var(--ivory); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     summary::-webkit-details-marker { display: none; }
     summary::after { content: "+"; color: var(--accent-hover); font-weight: 700; font-size: 18px; }
     details[open] summary::after { content: "-"; }
-    details p { margin: 12px 0 0; color: var(--muted); font-size: 14.5px; }
-    .callout {
-      margin-top: 28px; background: var(--surface-alt); border-left: 4px solid var(--accent);
-      padding: 16px 20px; border-radius: 8px; font-size: 14px; color: var(--ivory);
-    }
+    details p { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
     footer {
       margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--border);
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
       color: var(--muted); font-size: 13px;
     }
-  </style>
+    </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="wrap">
     <header class="topbar">
       <a class="brand-link brand" href="#top" aria-label="CBAMFLOW home">
@@ -166,176 +201,507 @@
         <span>CBAMFLOW</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#how-it-works">How it works</a>
-        <a href="#estimator">Estimator</a>
-        <a href="#pilot-scope">Pilot Scope</a>
-        <a href="#faq">FAQ</a>
+        <a href="#features">Features</a>
+        <a href="#supplier-tracker">Supplier Demo</a>
+        <a href="#portfolio-dashboard">Portfolio Demo</a>
+        <a href="#exposure-engine">Exposure Engine</a>
+        <a href="#sample-reports">Sample Reports</a>
+        <a href="#pilot-scope">Pilot</a>
+        <a href="#regulatory-limitations">Regulatory</a>
         <a href="privacy.html">Privacy</a>
       </nav>
-      <span class="tag">EU CBAM Definitive Regime &bull; Pilot Validation</span>
+      <span class="tag">EU CBAM Definitive Regime &bull; Decision Support</span>
     </header>
 
-    <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
-        <span class="tag">Built for EU Importers &amp; Customs Intermediaries</span>
-        <h1 id="hero-title">Stop chasing overseas CBAM supplier spreadsheets before 2027 certificate purchases.</h1>
+    <main id="main-content">
+      <section id="top" class="hero" aria-labelledby="hero-title">
+        <span class="tag">Built for International EU Importers, Manufacturers &amp; Customs Intermediaries</span>
+        <h1 id="hero-title">Simplify CBAM Supplier Evidence Management.</h1>
         <p class="lead">
-          CBAMFLOW consolidates multi-entity imports, audits incoming supplier evidence against the official
-          18 Dec 2026 EU Operator Emissions Report V1.0 template, flags TARIC &amp; EEA scope risks,
-          and models 2026&ndash;2028 certificate exposure without replacing your declarant or verifier.
+          Consolidate import records, identify missing supplier emissions information, and prepare structured evidence packages for your CBAM compliance team.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#pilot-scope">Review 2-Week Pilot Scope</a>
-          <a class="btn btn-secondary" href="#estimator">Estimate Default Mark-up Exposure</a>
+          <a class="btn btn-primary" href="#pilot-request">Request a CBAMFLOW Pilot</a>
+          <a class="btn btn-secondary" href="#sample-reports">View Sample Report</a>
         </div>
 
-        <div class="stats" aria-label="Key EU CBAM 2026-2027 benchmarks">
+        <div class="stats" aria-label="Verified 2026-2027 EU CBAM rules summary">
           <div class="card">
-            <div class="stat-v">&euro;82.32</div>
-            <div class="stat-k">Q3 2026 published CBAM certificate price (Q1 &euro;75.36, Q2 &euro;75.28; Q4 due 4 Jan 2027)</div>
+            <div class="stat-v">&euro;75.36 / &euro;75.28 / &euro;82.32</div>
+            <div class="stat-k">Published 2026 quarterly certificate prices (Q1&ndash;Q3; official Q4 due 4 Jan 2027)</div>
           </div>
           <div class="card">
             <div class="stat-v">+10% &rarr; +30%</div>
-            <div class="stat-k">Default-value mark-ups (2026&ndash;2028) for steel, aluminium, cement &amp; H<sub>2</sub></div>
+            <div class="stat-k">Statutory default mark-ups (2026&ndash;2028) under IR (EU) 2025/2621 &amp; 2026/1740</div>
           </div>
           <div class="card">
-            <div class="stat-v">1 Feb 2027*</div>
-            <div class="stat-k">Targeted CCP sales launch (&euro;0.05/cert fee, EUR only)</div>
+            <div class="stat-v">50t / yr</div>
+            <div class="stat-k">Cumulative mass threshold (Reg. (EU) 2025/2083; electricity &amp; H<sub>2</sub> excluded)</div>
           </div>
           <div class="card">
             <div class="stat-v">30 Sep 2027</div>
-            <div class="stat-k">First annual CBAM declaration &amp; surrender deadline</div>
+            <div class="stat-k">First definitive annual declaration &amp; surrender deadline for 2026 imports</div>
           </div>
         </div>
       </section>
 
       <section id="how-it-works" aria-labelledby="how-title">
-        <h2 id="how-title">How CBAMFLOW Works in 3 Practical Steps</h2>
+        <h2 id="how-title">How CBAMFLOW Works &amp; Who It Serves</h2>
         <p class="section-sub">
-          Designed for multi-entity importers and customs teams outgrowing ad-hoc Excel trackers ahead of 2027 certificate purchases.
+          Structured workflows connecting customs records, third-country installation evidence, and internal audit preparation without replacing your Authorised CBAM Declarant or accredited verifier.
         </p>
         <div class="grid-3">
           <article class="card">
-            <div class="step-num">Step 01</div>
-            <h3>Consolidate Multi-Entity Shipments</h3>
-            <p class="stat-k">
-              Roll up CN/TARIC entries across legal entities, test the 50-tonne mass threshold across EU-27 plus Norway &amp; Iceland (from 1 Jan 2027), and flag Y128 / Y238 / Y137 customs gaps.
-            </p>
+            <div class="step-num">Step 01 &bull; Consolidate</div>
+            <h3>Unify Multi-Entity Imports</h3>
+            <p class="stat-k">Aggregate shipments by legal entity, CN code, and TARIC status (Y128, Y238, Y137) across EU-27 and EEA scope (Norway &amp; Iceland from 1 Jan 2027).</p>
           </article>
           <article class="card">
-            <div class="step-num">Step 02</div>
-            <h3>Audit Supplier Evidence &amp; Chase Gaps</h3>
-            <p class="stat-k">
-              Check installation reports against the EU Operator Emissions Report V1.0 structure, third-country carbon price deductions (IR 2026/2498), and generate manual supplier request packs.
-            </p>
+            <div class="step-num">Step 02 &bull; Audit &amp; Chase</div>
+            <h3>Track Supplier Evidence Gaps</h3>
+            <p class="stat-k">Flag missing installation IDs, EU Operator's Emissions Report V1.0 gaps, verifier references, and third-country carbon price proof, then draft manual supplier requests.</p>
           </article>
           <article class="card">
-            <div class="step-num">Step 03</div>
-            <h3>Export Audit Workbook &amp; 4-Year Archive</h3>
-            <p class="stat-k">
-              Deliver a 6-tab executive Excel workbook, CCP purchase batching plan (1&ndash;99,999 cert requests), Article 26 penalty stress test, and SHA-256 tamper-evident retention manifest.
-            </p>
+            <div class="step-num">Step 03 &bull; Report</div>
+            <h3>Prepare Audit-Support Packs</h3>
+            <p class="stat-k">Model illustrative exposure under actual vs marked-up default values and export structured workbooks and 4-year retention documentation for your declarant team.</p>
           </article>
+        </div>
+
+        <div class="grid-3" style="margin-top:16px;">
+          <div class="card">
+            <h3>EU &amp; EEA Importers</h3>
+            <p class="stat-k">Steel, aluminium, cement, fertiliser, and hydrogen buyers coordinating multi-entity customs entries and 50-tonne threshold monitoring.</p>
+          </div>
+          <div class="card">
+            <h3>Industrial Manufacturers</h3>
+            <p class="stat-k">Non-EU producers and exporters preparing standardized Operator's Emissions Report V1.0 packages for European customers.</p>
+          </div>
+          <div class="card">
+            <h3>Customs Intermediaries</h3>
+            <p class="stat-k">Brokers and trade compliance teams cross-checking TARIC codes (Y128 / Y238 / Y137) before import declarations clear.</p>
+          </div>
         </div>
       </section>
 
-      <section id="estimator" aria-labelledby="est-title">
-        <h2 id="est-title">Default Mark-up Exposure Estimator (Illustrative)</h2>
-        <p class="section-sub">
-          Quantify how escalating EU default-value mark-ups (+10% in 2026, +20% in 2027, +30% in 2028) affect certificate exposure when verified supplier actuals are missing. Runs 100% locally in your browser.
-        </p>
-        <div class="calc-shell">
-          <div class="calc-grid">
+      <section id="features" aria-labelledby="feat-title">
+        <h2 id="feat-title">Core Product Capabilities</h2>
+        <p class="section-sub">Six focused capabilities built directly around the EU CBAM definitive regime (1 Jan 2026 onward).</p>
+        <div class="grid-3">
+          <div class="card"><h3>Multi-Entity Shipment Consolidation</h3><p class="stat-k">Roll up CN-level tonnages across subsidiaries and check cumulative 50-tonne thresholds and zero-exemption sectors.</p></div>
+          <div class="card"><h3>Supplier Emissions Evidence Tracking</h3><p class="stat-k">Track installation IDs, Operator Template V1.0 status, accreditation references, and follow-up queues in one register.</p></div>
+          <div class="card"><h3>Customs &amp; TARIC Discrepancy Flags</h3><p class="stat-k">Detect Y137 threshold mismatches, missing declarant codes, and pending Y238 authorisation risks prior to review.</p></div>
+          <div class="card"><h3>Carbon-Cost Exposure Estimation</h3><p class="stat-k">Compare verified actuals against +10%/+20%/+30% default mark-ups with free-allocation benchmarks and IR (EU) 2026/2498 deductions.</p></div>
+          <div class="card"><h3>Regulatory Update Monitoring</h3><p class="stat-k">Separate enacted rules from pending scrutiny items (C(2026) 8367) and proposals (COM(2025) 989) with explicit verification dates.</p></div>
+          <div class="card"><h3>Management &amp; Audit-Support Reporting</h3><p class="stat-k">Generate structured management summaries, missing-document lists, and multi-sheet Excel workbooks for internal review.</p></div>
+        </div>
+      </section>
+
+      <section id="supplier-tracker" aria-labelledby="sup-title">
+        <h2 id="sup-title">Interactive Demo 1: Supplier Evidence Tracker</h2>
+        <p class="section-sub">Filter fictional demonstration suppliers by compliance readiness and draft a supplier-specific evidence request with one click.</p>
+        <div class="panel">
+          <div class="demo-banner">
+            <span><strong>SYNTHETIC DEMONSTRATION DATA:</strong> Fictional suppliers only &mdash; not real customers or outreach records.</span>
+            <span id="sup-count" class="stat-k" style="margin:0;"></span>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter demonstration suppliers">
+            <button type="button" class="filter-btn" data-sup-filter="all" aria-pressed="true">All suppliers</button>
+            <button type="button" class="filter-btn" data-sup-filter="complete" aria-pressed="false">Complete</button>
+            <button type="button" class="filter-btn" data-sup-filter="incomplete" aria-pressed="false">Incomplete</button>
+            <button type="button" class="filter-btn" data-sup-filter="awaiting_response" aria-pressed="false">Awaiting response</button>
+            <button type="button" class="filter-btn" data-sup-filter="requires_review" aria-pressed="false">Requires review</button>
+          </div>
+          <div class="table-scroll" tabindex="0" aria-label="Supplier evidence demonstration table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Supplier</th>
+                  <th>Country</th>
+                  <th>Installation</th>
+                  <th>Product Category</th>
+                  <th>Evidence Received</th>
+                  <th>Missing Documentation</th>
+                  <th>Review Status</th>
+                  <th>Last Updated</th>
+                  <th>Follow-up Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="sup-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="portfolio-dashboard" aria-labelledby="port-title">
+        <h2 id="port-title">Interactive Demo 2: Import Portfolio Dashboard</h2>
+        <p class="section-sub">Search and filter synthetic multi-entity shipment records, CN/TARIC codes, emissions coverage, and potential data discrepancies.</p>
+        <div class="panel">
+          <div class="demo-banner">
+            <span><strong>SYNTHETIC DEMONSTRATION DATA:</strong> Discrepancy flags illustrate rule checks and do not constitute official customs rulings.</span>
+          </div>
+          <div class="stats" style="margin:0 0 16px;">
+            <div class="res-box"><div class="res-lbl">Legal Entities Shown</div><div class="res-val" id="port-kpi-entities">4</div></div>
+            <div class="res-box"><div class="res-lbl">Shipments Shown</div><div class="res-val" id="port-kpi-shipments">6</div></div>
+            <div class="res-box"><div class="res-lbl">Import Quantity</div><div class="res-val" id="port-kpi-tonnes">1,460 t</div></div>
+            <div class="res-box highlight"><div class="res-lbl">Discrepancy Flags</div><div class="res-val" id="port-kpi-flags">3</div></div>
+          </div>
+          <div class="form-grid" style="margin-bottom:16px;">
             <div class="field">
-              <label for="est-year">Import Year (CBAM Factor &amp; Mark-up)</label>
-              <select id="est-year">
-                <option value="2026">2026 (Factor 0.975 | +10% mark-up)</option>
-                <option value="2027">2027 (Factor 0.950 | +20% mark-up)</option>
-                <option value="2028">2028 (Factor 0.900 | +30% mark-up)</option>
+              <label for="port-search">Search entity, shipment, CN/TARIC, or supplier</label>
+              <input id="port-search" type="search" placeholder="e.g. Y137, 7208, Rhine Metals" />
+            </div>
+            <div class="field">
+              <label for="port-entity">Filter by Legal Entity</label>
+              <select id="port-entity"><option value="all">All legal entities</option></select>
+            </div>
+            <div class="field">
+              <label for="port-status">Filter by Data Status</label>
+              <select id="port-status">
+                <option value="all">All statuses</option>
+                <option value="discrepancy">Discrepancy flagged</option>
+                <option value="missing_emissions">Missing actual emissions</option>
+                <option value="verified_actuals">Verified actuals recorded</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-scroll" tabindex="0" aria-label="Import portfolio demonstration table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Importer Entity</th>
+                  <th>Shipment</th>
+                  <th>CN / TARIC</th>
+                  <th>Category</th>
+                  <th>Quantity</th>
+                  <th>Supplier Ref</th>
+                  <th>Emissions Status</th>
+                  <th>Missing Docs</th>
+                  <th>Discrepancy Check</th>
+                </tr>
+              </thead>
+              <tbody id="port-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="exposure-engine" aria-labelledby="eng-title">
+        <h2 id="eng-title">Interactive Demo 3: Carbon-Cost Exposure Engine</h2>
+        <p class="section-sub">
+          Transparent planning calculator implementing the EU CBAM formula (embedded intensity minus free-allocation benchmark adjustment and eligible third-country carbon price deduction).
+        </p>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="field">
+              <label for="eng-sector">Product Category</label>
+              <select id="eng-sector">
+                <option value="iron_steel">Iron &amp; Steel</option>
+                <option value="aluminium">Aluminium</option>
+                <option value="cement">Cement</option>
+                <option value="fertilisers">Fertilisers</option>
+                <option value="hydrogen">Hydrogen (no 50t threshold)</option>
+                <option value="electricity">Electricity (no 50t threshold)</option>
               </select>
             </div>
             <div class="field">
-              <label for="est-tonnes">Annual Covered Tonnes (t)</label>
-              <input id="est-tonnes" type="number" min="1" max="1000000" step="10" value="500" />
+              <label for="eng-year">Reporting Year</label>
+              <select id="eng-year">
+                <option value="2026">2026 (CBAM Factor 0.975)</option>
+                <option value="2027">2027 (CBAM Factor 0.950)</option>
+                <option value="2028">2028 (CBAM Factor 0.900)</option>
+              </select>
             </div>
             <div class="field">
-              <label for="est-actual">Verified Actual Intensity (tCO2e / t)</label>
-              <input id="est-actual" type="number" min="0" max="20" step="0.05" value="1.65" />
+              <label for="eng-quarter">Certificate Price Basis</label>
+              <select id="eng-quarter">
+                <option value="Q3_2026">Q3 2026 Published (&euro;82.32/tCO2e)</option>
+                <option value="Q2_2026">Q2 2026 Published (&euro;75.28/tCO2e)</option>
+                <option value="Q1_2026">Q1 2026 Published (&euro;75.36/tCO2e)</option>
+                <option value="Q4_2026_provisional">Q4 2026 Provisional (Q3 fallback; Q4 due 4 Jan 2027)</option>
+                <option value="custom">Custom planning price (EUR/tCO2e)</option>
+              </select>
+            </div>
+            <div class="field" id="eng-custom-wrap" style="display:none;">
+              <label for="eng-custom-price">Custom Price (EUR / tCO2e)</label>
+              <input id="eng-custom-price" type="number" min="0" max="500" step="0.5" value="85.00" />
             </div>
             <div class="field">
-              <label for="est-default">Base EU Default Intensity (tCO2e / t)</label>
-              <input id="est-default" type="number" min="0" max="25" step="0.05" value="2.15" />
+              <label for="eng-tonnes">Import Quantity (Tonnes)</label>
+              <input id="eng-tonnes" type="number" min="1" max="1000000" step="10" value="500" />
+            </div>
+            <div class="field">
+              <label for="eng-basis">Emissions Data Basis</label>
+              <select id="eng-basis">
+                <option value="default">EU Default + Statutory Mark-up</option>
+                <option value="actual">Verified Actual Intensity (no mark-up)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="eng-intensity">Base Intensity (tCO2e / t)</label>
+              <input id="eng-intensity" type="number" min="0" max="40" step="0.01" value="2.31" />
+            </div>
+            <div class="field">
+              <label for="eng-benchmark">Free-Allocation Benchmark (tCO2e / t)</label>
+              <input id="eng-benchmark" type="number" min="0" max="20" step="0.001" value="1.364" />
+            </div>
+            <div class="field">
+              <label for="eng-paid">3rd-Country Carbon Price Paid (EUR / t good)</label>
+              <input id="eng-paid" type="number" min="0" max="500" step="0.5" value="0" />
             </div>
           </div>
 
-          <div class="calc-results" aria-live="polite">
-            <div class="res-box">
-              <div class="res-lbl">Marked-Up Default Intensity</div>
-              <div class="res-val" id="out-marked-intensity">2.365 tCO2e/t</div>
+          <div class="results-grid" aria-live="polite">
+            <div class="res-box"><div class="res-lbl">Effective Intensity (With Mark-up if Default)</div><div class="res-val" id="eng-out-int">2.541 tCO2e/t</div></div>
+            <div class="res-box"><div class="res-lbl">Benchmark + Carbon Price Deductions</div><div class="res-val" id="eng-out-ded">1.330 tCO2e/t</div></div>
+            <div class="res-box"><div class="res-lbl">Estimated Net Certificates / Tonne</div><div class="res-val" id="eng-out-certs">1.211 certs/t</div></div>
+            <div class="res-box highlight"><div class="res-lbl">Illustrative Business Estimate (NOT Legally Payable)</div><div class="res-val" id="eng-out-eur">&euro;49,849</div></div>
+          </div>
+
+          <div class="meta-box">
+            <p><strong>Data Source:</strong> <span id="eng-meta-source"></span></p>
+            <p><strong>Calculation Date:</strong> <span id="eng-meta-date"></span> &bull; <strong>Applicable Period:</strong> <span id="eng-meta-period"></span></p>
+            <p><strong>Assumptions:</strong> <span id="eng-meta-assumptions"></span></p>
+            <p><strong>Confidence &amp; Data-Quality Limitations:</strong> Outputs rely on user-supplied intensity and benchmark inputs. Q4 2026 official certificate prices publish 4 Jan 2027, and 2027+ prices move to weekly EU ETS averages. Estimated exposure is strictly a planning estimate and is <strong>not</strong> an official CBAM liability or legally payable amount.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sample-reports" aria-labelledby="rep-title">
+        <h2 id="rep-title">Interactive Demo 4: Sample Executive Report Generator</h2>
+        <p class="section-sub">Preview and download demonstration compliance packs generated entirely from synthetic demo data in your browser.</p>
+        <div class="panel">
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="field">
+              <label for="rep-type">Select Demonstration Report</label>
+              <select id="rep-type">
+                <option value="executive">Executive Management Summary</option>
+                <option value="supplier_completeness">Supplier Completeness Summary</option>
+                <option value="missing_docs">Missing-Document Exception Report</option>
+                <option value="portfolio_summary">Import Portfolio &amp; TARIC Summary</option>
+                <option value="exposure_report">Estimated Carbon-Cost Exposure Report</option>
+              </select>
             </div>
-            <div class="res-box">
-              <div class="res-lbl">Exposure With Actual Data</div>
-              <div class="res-val" id="out-actual-eur">&euro;66,216</div>
-            </div>
-            <div class="res-box">
-              <div class="res-lbl">Exposure With Marked-Up Defaults</div>
-              <div class="res-val" id="out-default-eur">&euro;94,904</div>
-            </div>
-            <div class="res-box highlight">
-              <div class="res-lbl">Illustrative Annual Savings Potential</div>
-              <div class="res-val" id="out-gap-eur">&euro;28,688</div>
+            <div class="cta-row" style="margin:0;align-items:end;">
+              <button type="button" class="btn btn-primary" id="btn-print-pdf">Print / Save PDF Report</button>
+              <button type="button" class="btn btn-secondary" id="btn-dl-xlsx">Download Excel Workbook (.xlsx)</button>
+              <button type="button" class="btn btn-secondary" id="btn-dl-csv">Download CSV</button>
+              <button type="button" class="btn btn-secondary" id="btn-dl-json">Download JSON</button>
             </div>
           </div>
-          <p class="stat-k" style="margin:14px 0 0;">
-            Illustrative planning estimate using the Q3 2026 published certificate price (&euro;82.32/tCO2e) before free-allocation benchmarks or third-country carbon price deductions. Not legal, tax, or financial advice, and not an official CBAM calculation.
-          </p>
+          <div id="rep-preview" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="request-pack" aria-labelledby="pack-title">
+        <h2 id="pack-title">Interactive Demo 5: Supplier Request Pack Generator</h2>
+        <p class="section-sub">Generate a formatted manual supplier documentation request for compliance team review. External emails are never sent automatically.</p>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="field">
+              <label for="pack-preset">Load Demo Supplier Preset</label>
+              <select id="pack-preset"><option value="custom">Custom supplier entry</option></select>
+            </div>
+            <div class="field">
+              <label for="pack-supplier">Supplier Name</label>
+              <input id="pack-supplier" type="text" value="Demo Deccan Rolling Works" />
+            </div>
+            <div class="field">
+              <label for="pack-category">Product Category</label>
+              <select id="pack-category">
+                <option value="Iron &amp; Steel">Iron &amp; Steel</option>
+                <option value="Aluminium">Aluminium</option>
+                <option value="Cement">Cement</option>
+                <option value="Fertilisers">Fertilisers</option>
+                <option value="Hydrogen">Hydrogen</option>
+                <option value="Electricity">Electricity</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pack-cn">CN Code</label>
+              <input id="pack-cn" type="text" value="7208 39 00" />
+            </div>
+            <div class="field">
+              <label for="pack-period">Reporting Period</label>
+              <select id="pack-period">
+                <option value="2026 Q1-Q4">2026 Q1&ndash;Q4</option>
+                <option value="2026 Q4">2026 Q4</option>
+                <option value="2027 Q1">2027 Q1</option>
+              </select>
+            </div>
+          </div>
+          <div class="check-row" role="group" aria-label="Requested evidence items">
+            <label class="check-item"><input type="checkbox" data-pack-item="installation" value="Production installation ID, site coordinates, and operator contact details" checked /> Installation ID &amp; site info</label>
+            <label class="check-item"><input type="checkbox" data-pack-item="operator_report" value="Completed EU CBAM Operator's Emissions Report template V1.0 (XLSX in English)" checked /> Operator Template V1.0 (XLSX)</label>
+            <label class="check-item"><input type="checkbox" data-pack-item="actual_emissions" value="Direct and indirect embedded emissions per tonne of product (tCO2e/t)" checked /> Actual embedded emissions</label>
+            <label class="check-item"><input type="checkbox" data-pack-item="verifier" value="Signed accredited verifier statement and National Accreditation Body reference" checked /> Accredited verifier sign-off</label>
+            <label class="check-item"><input type="checkbox" data-pack-item="carbon_price" value="Official payment receipt and independent certification for third-country carbon price paid (IR (EU) 2026/2498)" /> 3rd-country carbon price proof</label>
+          </div>
+          <div class="field">
+            <label for="pack-notes">Additional Requested Evidence / Notes</label>
+            <input id="pack-notes" type="text" placeholder="Optional shipment reference or deadline" />
+          </div>
+          <div class="cta-row" style="margin-top:14px;margin-bottom:4px;">
+            <button type="button" class="btn btn-primary" id="btn-copy-pack">Copy Request Text</button>
+            <button type="button" class="btn btn-secondary" id="btn-dl-pack">Download Request (.txt)</button>
+          </div>
+          <div id="pack-status" class="status-msg" role="status" aria-live="polite"></div>
+          <pre id="pack-preview" class="pre-box" aria-live="polite"></pre>
         </div>
       </section>
 
       <section id="pilot-scope" aria-labelledby="pilot-title">
-        <h2 id="pilot-title">2-Week Paid Pilot Scope &amp; Transparent Pricing</h2>
-        <p class="section-sub">
-          Validate value on your real import entities and supplier spreadsheets in two weeks before committing to an ongoing monthly rollout.
-        </p>
-
-        <div class="price-banner">
+        <h2 id="pilot-title">Two-Week Pilot Process &amp; Commercial Model</h2>
+        <p class="section-sub">Evaluate CBAMFLOW on your real import records and supplier evidence workflows through a structured two-week engagement.</p>
+        <div class="grid-3">
           <div class="card">
-            <div class="step-num">Entry Engagement</div>
-            <div class="price-v">USD 1,000 <span style="font-size:1rem;color:var(--muted);font-weight:500;">(~EUR 938)</span></div>
-            <div class="price-note">Fixed-scope 2-week paid pilot across your priority entities &amp; suppliers.</div>
+            <div class="step-num">Initial Pilot</div>
+            <h3>2-Week Structured Evaluation</h3>
+            <p class="stat-k">Pilot pricing: <strong>Quoted after scope assessment.</strong> Scoped to your legal entities, covered CN lines, and active supplier count.</p>
           </div>
           <div class="card">
-            <div class="step-num">Ongoing Target Tier</div>
-            <div class="price-v">USD 2,000/mo <span style="font-size:1rem;color:var(--muted);font-weight:500;">(~EUR 1,875/mo)</span></div>
-            <div class="price-note">Multi-entity monitoring (~EUR 22,502/yr at 0.9376 EUR/USD snapshot, 29 Dec 2026).</div>
+            <div class="step-num">Ongoing Subscriptions</div>
+            <h3>Portfolio-Based Pricing</h3>
+            <p class="stat-k">Monthly subscriptions: <strong>Subject to portfolio size, shipment volume, and integration requirements.</strong> Our commercial validation target for qualified multi-entity portfolios is USD 1,500&ndash;2,500/month (not an established market price).</p>
+          </div>
+          <div class="card">
+            <div class="step-num">Enterprise</div>
+            <h3>Custom Quotation</h3>
+            <p class="stat-k">Enterprise: <strong>Custom quotation</strong> for customs intermediaries, multi-jurisdiction groups, and custom ERP/customs export schemas.</p>
           </div>
         </div>
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="card">
+            <h3>Pilot Deliverables (2 Weeks)</h3>
+            <ul>
+              <li>Initial portfolio review across your importing entities and CN/TARIC scope.</li>
+              <li>Supplier evidence gap assessment against Operator Template V1.0 requirements.</li>
+              <li>Sample import portfolio report with discrepancy flags and missing-doc queues.</li>
+              <li>Carbon-cost exposure demonstration comparing actuals vs statutory mark-ups.</li>
+              <li>Product feedback session to review workflow fit and integration priorities.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Strict Commercial &amp; Compliance Boundaries</h3>
+            <ul>
+              <li>We do <strong>not</strong> guarantee savings, ROI multiples, or regulatory compliance outcomes.</li>
+              <li>CBAMFLOW does <strong>not</strong> act as an Authorised CBAM Declarant or file official Registry declarations.</li>
+              <li>CBAMFLOW does <strong>not</strong> provide accredited third-party verification or formal legal advice.</li>
+              <li>Confidential client files are never collected on this static demonstration website.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
+      <section id="pilot-request" aria-labelledby="form-title">
+        <h2 id="form-title">Request a CBAMFLOW Pilot</h2>
+        <p class="section-sub">Complete this scoping form to prepare a structured pilot request brief for review.</p>
+        <div class="panel">
+          <div class="callout" style="margin-top:0;margin-bottom:18px;">
+            <strong>Static Demonstration Site Notice:</strong> No server backend is connected to this GitHub Pages site. Submitting validates your inputs locally and generates a clean request brief that you can copy or download to send via your outreach reply thread. Do not paste confidential customs files or personal IDs here.
+          </div>
+          <form id="pilot-form" novalidate>
+            <div class="hp-field" aria-hidden="true">
+              <label for="pf-hp">Leave this field empty</label>
+              <input id="pf-hp" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="pf-name">Full name *</label><input id="pf-name" type="text" required autocomplete="name" /></div>
+              <div class="field"><label for="pf-email">Business email *</label><input id="pf-email" type="email" required placeholder="name [at] company.com" autocomplete="email" /></div>
+              <div class="field"><label for="pf-company">Company name *</label><input id="pf-company" type="text" required autocomplete="organization" /></div>
+              <div class="field"><label for="pf-website">Company website</label><input id="pf-website" type="text" placeholder="company.com" /></div>
+              <div class="field"><label for="pf-country">Country *</label><input id="pf-country" type="text" required placeholder="e.g. Netherlands, Germany, India" /></div>
+              <div class="field">
+                <label for="pf-btype">Business type *</label>
+                <select id="pf-btype">
+                  <option value="Importer">Importer</option>
+                  <option value="Manufacturer">Manufacturer</option>
+                  <option value="Customs intermediary">Customs intermediary</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pf-suppliers">Approximate number of suppliers</label>
+                <select id="pf-suppliers">
+                  <option value="1-10">1&ndash;10 suppliers</option>
+                  <option value="11-50">11&ndash;50 suppliers</option>
+                  <option value="51-200">51&ndash;200 suppliers</option>
+                  <option value="200+">200+ suppliers</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pf-volume">Approximate annual shipment volume</label>
+                <select id="pf-volume">
+                  <option value="Under 50 tonnes">Under 50 tonnes</option>
+                  <option value="50-500 tonnes">50&ndash;500 tonnes</option>
+                  <option value="500-5,000 tonnes">500&ndash;5,000 tonnes</option>
+                  <option value="5,000+ tonnes">5,000+ tonnes</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pf-challenge">Main CBAM challenge</label>
+                <select id="pf-challenge">
+                  <option value="Missing supplier emissions evidence">Missing supplier emissions evidence</option>
+                  <option value="Multi-entity shipment consolidation">Multi-entity shipment consolidation</option>
+                  <option value="TARIC / customs code discrepancies">TARIC / customs code discrepancies</option>
+                  <option value="Exposure modeling &amp; default mark-ups">Exposure modeling &amp; default mark-ups</option>
+                  <option value="Operator Template V1.0 checks">Operator Template V1.0 checks</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pf-human">Spam check: What is 4 + 3? *</label>
+                <input id="pf-human" type="text" required inputmode="numeric" placeholder="Enter number" />
+              </div>
+            </div>
+            <div class="field" style="margin-top:14px;">
+              <label for="pf-notes">Additional information (do not include confidential files or IDs)</label>
+              <textarea id="pf-notes" placeholder="Optional context on covered goods, entities, or timeline"></textarea>
+            </div>
+            <div class="check-row">
+              <label class="check-item" for="pf-consent">
+                <input id="pf-consent" type="checkbox" required />
+                <span>I understand this static page stores no data remotely and I consent to prepare this pilot brief in accordance with the <a href="privacy.html">Privacy &amp; Data-Handling Notice</a>. *</span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Validate &amp; Generate Pilot Request Brief</button>
+            <div id="pilot-msg" class="status-msg" role="status" aria-live="polite"></div>
+          </form>
+          <div id="pilot-out-wrap" style="display:none;margin-top:14px;">
+            <div class="cta-row" style="margin-bottom:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-pilot">Copy Request Brief</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-dl-pilot">Download Request (.json)</button>
+            </div>
+            <pre id="pilot-out-pre" class="pre-box"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="regulatory-limitations" aria-labelledby="reg-title">
+        <h2 id="reg-title">Regulatory Accuracy &amp; Legal Limitations (Verified 29 Dec 2026)</h2>
+        <p class="section-sub">CBAMFLOW separates enacted rules from pending implementing acts, legislative proposals, and illustrative business estimates.</p>
         <div class="grid-2">
           <div class="card">
-            <h3>Included Pilot Deliverables (Weeks 1&ndash;2)</h3>
+            <h3>Verified Enacted Rules vs Pending / Proposed Items</h3>
             <ul>
-              <li>Multi-entity shipment consolidation &amp; 50-tonne threshold audit (EU-27 + NO + IS from 1 Jan 2027).</li>
-              <li>Operator Emissions Report V1.0 gap audit (required sheets, process/good limits &amp; precursor checks).</li>
-              <li>TARIC entry compliance check (Y128 / Y238 / Y137) &amp; IR (EU) 2026/2498 deduction review.</li>
-              <li>2026&ndash;2028 Article 26 penalty stress-testing &amp; CCP purchase batch plan (1&ndash;99,999 cert requests).</li>
-              <li>6-tab executive Excel audit workbook, manual supplier chase packs &amp; 4-year SHA-256 retention manifest.</li>
+              <li><strong>Verified Enacted (In Force):</strong> Definitive regime started 1 Jan 2026 (Reg. (EU) 2023/956 &amp; Reg. (EU) 2025/2083); 50-tonne mass threshold (excluding electricity/hydrogen); Q1 (&euro;75.36), Q2 (&euro;75.28), and Q3 (&euro;82.32) 2026 certificate prices; +10%/+20%/+30% statutory mark-ups (IR (EU) 2025/2621 &amp; 2026/1740); carbon-price deduction rules (IR (EU) 2026/2498); verifier accreditation (Del. Reg. (EU) 2025/2551); 4-year retention (Art. 6(5)); EEA extension to Norway &amp; Iceland from 1 Jan 2027 (Decision No 283/2026); annual filing due 30 Sep 2027.</li>
+              <li><strong>Pending Scrutiny / Publication:</strong> Official Q4 2026 certificate price is due 4 Jan 2027 (Transitional Portal closes 4 Jan 2027; backup recommended by 3 Jan 2027). Common Central Platform Delegated Regulation C(2026) 8367 (adopted 25 Nov 2026, targeted start Feb 2027) remains subject to EP/Council scrutiny before application.</li>
+              <li><strong>Proposed Legislative Changes (Not Enacted):</strong> Downstream extension proposal COM(2025) 989 (targeted 2028) reached provisional political agreement in Dec 2026, pending formal plenary and Council adoption.</li>
             </ul>
           </div>
           <div class="card">
-            <h3>Explicit Out-of-Scope Boundaries</h3>
+            <h3>Official Primary Sources &amp; Professional Assessment</h3>
             <ul>
-              <li>Does <strong>not</strong> act as your Authorised CBAM Declarant or submit official CBAM Registry filings.</li>
-              <li>Does <strong>not</strong> replace accredited third-party verifiers under Delegated Regulation (EU) 2025/2551.</li>
-              <li>Does <strong>not</strong> replace licensed customs brokers on import declarations.</li>
-              <li>Does <strong>not</strong> provide formal legal, tax, or regulatory counsel.</li>
-              <li>Does <strong>not</strong> send automated emails to your suppliers without your manual review and approval.</li>
+              <li><a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en" rel="noopener noreferrer">European Commission — CBAM Portal</a></li>
+              <li><a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/what-is-cbam/cbam-legislation-and-guidance_en" rel="noopener noreferrer">EC CBAM Legislation, Guidance &amp; Operator Templates</a></li>
+              <li><a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/definitive-regime-2026_en" rel="noopener noreferrer">EC Definitive Regime (2026+)</a></li>
+              <li><a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/verification-cbam-emissions_en" rel="noopener noreferrer">EC CBAM Verification Framework</a></li>
             </ul>
+            <p class="stat-k" style="margin-top:12px;">
+              <strong>Issues Requiring Professional Assessment:</strong> Corporate threshold aggregation across EORI/TIN entities, eligibility of specific third-country carbon pricing schemes, CN-level benchmark selection, and Article 26 penalty mitigations must be confirmed with your Authorised CBAM Declarant, accredited verifier, or legal counsel.
+            </p>
           </div>
-        </div>
-
-        <div class="callout">
-          <strong>Regulatory Watch Caveats:</strong> *Targeted 1 Feb 2027 Common Central Platform sales start date remains subject to final EU scrutiny of Delegated Regulation C(2026)8367. Official Q4 2026 CBAM certificate price is due 4 Jan 2027 (Transitional Declarant Portal closes 4 Jan 2027; save quarterly reports by 3 Jan 2027). Proposed downstream scope extension COM(2025) 989 (417 tariff lines from 1 Jan 2028) remains subject to formal plenary and Council adoption.
         </div>
       </section>
 
@@ -343,89 +709,752 @@
         <h2 id="faq-title">Frequently Asked Questions</h2>
         <div class="faq-list">
           <details>
-            <summary>Why not track supplier emissions purely in ad-hoc spreadsheets?</summary>
-            <p>Spreadsheets break down across multiple importing legal entities, evolving CN/TARIC codes (Y128/Y238/Y137), Operator Emissions Report V1.0 sheet/limit rules, and 4-year tamper-evident audit retention under Regulation (EU) 2025/2083.</p>
+            <summary>Does CBAMFLOW provide official CBAM certification or file declarations?</summary>
+            <p>No. CBAMFLOW is decision-support and evidence-organization software. Official declarations must be submitted by an Authorised CBAM Declarant in the EU CBAM Registry, and actual emissions must be verified by an accredited third-party verifier under Delegated Regulation (EU) 2025/2551.</p>
           </details>
           <details>
-            <summary>How is CBAMFLOW different from self-serve single-entity calculators?</summary>
-            <p>Lower-cost self-serve tools leave your team doing the multi-entity consolidation, supplier gap chasing, and customs cross-checks manually. CBAMFLOW starts with a hands-on 2-week paid pilot that delivers audit-ready workbooks and supplier evidence packs.</p>
+            <summary>Are the numbers shown in the dashboard and calculator legally binding?</summary>
+            <p>No. All figures in the browser demonstration use fictional synthetic fixtures or user-entered planning parameters and separate illustrative estimates from legally payable certificate surrenders.</p>
           </details>
           <details>
-            <summary>Does CBAMFLOW replace our customs broker or Authorised CBAM Declarant?</summary>
-            <p>No. CBAMFLOW organizes supplier evidence, models certificate exposure, and flags TARIC/EEA discrepancies so your declarant and customs broker receive clean, verified inputs.</p>
+            <summary>Does this website set cookies, use third-party analytics, or send automated emails?</summary>
+            <p>No. This static website uses zero cookies, zero external CDNs or fonts, and zero tracking scripts. Supplier request packs and pilot briefs are generated locally for manual review.</p>
           </details>
           <details>
-            <summary>Do we still need an accredited verifier?</summary>
-            <p>Yes, where actual embedded emissions are claimed under Regulation (EU) 2023/956 and Delegated Regulation (EU) 2025/2551. CBAMFLOW prepares clean installation evidence packs in advance so verification is faster and less error-prone.</p>
+            <summary>Why is the Q4 2026 certificate price marked provisional?</summary>
+            <p>As of 29 Dec 2026, the European Commission has published Q1 (&euro;75.36), Q2 (&euro;75.28), and Q3 (&euro;82.32) 2026 certificate prices. The official Q4 2026 price is scheduled for publication on 4 January 2027.</p>
           </details>
-          <details>
-            <summary>Which countries and downstream timelines should we watch in 2027&ndash;2028?</summary>
-            <p>EU-27 plus Norway and Iceland apply CBAM from 1 Jan 2027 (with authorisation flexibility through 31 Mar 2027). Separately, provisional proposal COM(2025) 989 targets 417 downstream steel- and aluminium-intensive tariff lines from 1 Jan 2028, pending formal adoption.</p>
-          </details>
+        </div>
+      </section>
+
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Contact &amp; Ownership</h2>
+        <div class="card">
+          <p style="margin:0;color:var(--ivory);">
+            <strong>CBAMFLOW</strong> &bull; Maintained by <strong>Priyanshu Keshari</strong>.
+          </p>
+          <p class="stat-k" style="margin-top:8px;">
+            For pilot scoping, product demonstrations, or data inquiries, generate a brief via the <a href="#pilot-request">Pilot Request Form</a> above or reply directly in the outreach thread where you received this website link.
+          </p>
         </div>
       </section>
     </main>
 
     <footer>
-      <div>CBAMFLOW Pilot Validation &bull; Owner: Priyanshu Keshari &bull; Contact via existing outreach reply thread.</div>
+      <div>CBAMFLOW &bull; Maintained by Priyanshu Keshari &bull; Synthetic demo data only on this static site.</div>
       <div>
-        <a href="privacy.html">Privacy &amp; Cookie-Free Notice</a> &bull; Zero third-party trackers or browser storage.
+        <a href="privacy.html">Privacy &amp; Data-Handling Notice</a> &bull;
+        <a href="sitemap.xml">Sitemap</a> &bull;
+        <a href="robots.txt">Robots</a>
       </div>
     </footer>
   </div>
-
+  
   <script>
     (function () {
-      var factors = {
-        "2026": 0.975,
-        "2027": 0.950,
-        "2028": 0.900
-      };
-      var markups = {
-        "2026": 0.10,
-        "2027": 0.20,
-        "2028": 0.30
-      };
-      var refPrice = 82.32;
+      var DEMO = {"notice": "SYNTHETIC DEMONSTRATION DATA ONLY \u2014 NOT REAL IMPORTERS OR SUPPLIERS", "entities": [{"importer_entity": "Demo Rhine Metals GmbH", "member_state": "DE", "competent_authority": "DEHSt", "authorisation_status": "authorised", "default_taric_code": "Y128"}, {"importer_entity": "Demo Maas Alu BV", "member_state": "NL", "competent_authority": "NEa", "authorisation_status": "pending", "default_taric_code": "Y238"}, {"importer_entity": "Demo NordBau GmbH", "member_state": "DE", "competent_authority": "DEHSt", "authorisation_status": "missing_review", "default_taric_code": ""}, {"importer_entity": "Demo Benelux Agro BV", "member_state": "NL", "competent_authority": "NEa", "authorisation_status": "below_claim_error_demo", "default_taric_code": "Y137"}], "suppliers": [{"supplier_id": "SUP-TR-01", "supplier_name": "Demo Anatolia Steel Mill", "country": "TR", "installation": "INST-TR-001", "cn_code": "7207 11 14", "sector_key": "iron_steel", "category": "Iron & Steel", "evidence_received": "Yes (V1.0 draft)", "missing_docs": "None", "missing_count": 0, "review_status": "Complete", "filter_key": "complete", "last_updated": "2026-11-18", "followup_status": "Ready for annual filing archive"}, {"supplier_id": "SUP-IN-02", "supplier_name": "Demo Deccan Rolling Works", "country": "IN", "installation": "Missing installation ID", "cn_code": "7208 39 00", "sector_key": "iron_steel", "category": "Iron & Steel", "evidence_received": "Not received", "missing_docs": "Installation ID & site address; Operator Emissions Report V1.0 (XLSX); Actual embedded emissions data; Accredited verifier sign-off & NAB ref", "missing_count": 4, "review_status": "Incomplete", "filter_key": "awaiting_response", "last_updated": "2026-09-10", "followup_status": "Manual follow-up pack queued"}, {"supplier_id": "SUP-AE-03", "supplier_name": "Demo Gulf Aluminium Smelter", "country": "AE", "installation": "INST-AE-003", "cn_code": "7601 10 00", "sector_key": "aluminium", "category": "Aluminium", "evidence_received": "Yes (V1.0 draft)", "missing_docs": "Accredited verifier sign-off & NAB ref", "missing_count": 1, "review_status": "Requires review", "filter_key": "requires_review", "last_updated": "2026-12-01", "followup_status": "Verify accreditation / carbon proof"}, {"supplier_id": "SUP-TR-04", "supplier_name": "Demo Marmara Cement Plant", "country": "TR", "installation": "INST-TR-004", "cn_code": "2523 30 00", "sector_key": "cement", "category": "Cement", "evidence_received": "Not received", "missing_docs": "Operator Emissions Report V1.0 (XLSX); Actual embedded emissions data; Accredited verifier sign-off & NAB ref", "missing_count": 3, "review_status": "Incomplete", "filter_key": "awaiting_response", "last_updated": "2026-10-05", "followup_status": "Manual follow-up pack queued"}, {"supplier_id": "SUP-EG-05", "supplier_name": "Demo Delta Fertilisers Co", "country": "EG", "installation": "INST-EG-005", "cn_code": "3102 10 19", "sector_key": "fertilisers", "category": "Fertilisers", "evidence_received": "Yes (V1.0 draft)", "missing_docs": "Third-country carbon price payment proof", "missing_count": 1, "review_status": "Requires review", "filter_key": "requires_review", "last_updated": "2026-12-10", "followup_status": "Verify accreditation / carbon proof"}, {"supplier_id": "SUP-MA-06", "supplier_name": "Demo Atlas Green Hydrogen", "country": "MA", "installation": "INST-MA-006", "cn_code": "2804 10 00", "sector_key": "hydrogen", "category": "Hydrogen", "evidence_received": "Yes (V1.0 draft)", "missing_docs": "Accredited verifier sign-off & NAB ref", "missing_count": 1, "review_status": "Requires review", "filter_key": "requires_review", "last_updated": "2026-12-14", "followup_status": "Verify accreditation / carbon proof"}], "shipments": [{"shipment_id": "IMP-2026-001", "importer_entity": "Demo Rhine Metals GmbH", "member_state": "DE", "authority": "DEHSt", "origin_country": "TR", "cn_code": "7207 11 14", "taric_code": "Y128", "category": "Iron & Steel", "sector_key": "iron_steel", "quarter": "Q3_2026", "tonnes": 450.0, "supplier_id": "SUP-TR-01", "supplier_name": "Demo Anatolia Steel Mill", "emissions_status": "Verified actuals", "has_actual": true, "missing_docs": "None", "missing_count": 0, "discrepancy": "None flagged", "has_discrepancy": false, "default_tco2e_per_t": 2.31, "benchmark_tco2e_per_t": 1.364, "actual_tco2e_per_t": 1.9, "carbon_paid_eur_per_t": 0.0}, {"shipment_id": "IMP-2026-002", "importer_entity": "Demo Rhine Metals GmbH", "member_state": "DE", "authority": "DEHSt", "origin_country": "IN", "cn_code": "7208 39 00", "taric_code": "Y128", "category": "Iron & Steel", "sector_key": "iron_steel", "quarter": "Q2_2026", "tonnes": 600.0, "supplier_id": "SUP-IN-02", "supplier_name": "Demo Deccan Rolling Works", "emissions_status": "Default fallback (+mark-up)", "has_actual": false, "missing_docs": "Installation ID & site address; Operator Emissions Report V1.0 (XLSX); Actual embedded emissions data; Accredited verifier sign-off & NAB ref", "missing_count": 4, "discrepancy": "None flagged", "has_discrepancy": false, "default_tco2e_per_t": 3.065, "benchmark_tco2e_per_t": 1.364, "actual_tco2e_per_t": null, "carbon_paid_eur_per_t": 0.0}, {"shipment_id": "IMP-2026-003", "importer_entity": "Demo Maas Alu BV", "member_state": "NL", "authority": "NEa", "origin_country": "AE", "cn_code": "7601 10 00", "taric_code": "Y238", "category": "Aluminium", "sector_key": "aluminium", "quarter": "Q3_2026", "tonnes": 120.0, "supplier_id": "SUP-AE-03", "supplier_name": "Demo Gulf Aluminium Smelter", "emissions_status": "Verified actuals", "has_actual": true, "missing_docs": "Accredited verifier sign-off & NAB ref", "missing_count": 1, "discrepancy": "WATCH: Pending authorisation application (Y238)", "has_discrepancy": true, "default_tco2e_per_t": 2.06, "benchmark_tco2e_per_t": 1.35, "actual_tco2e_per_t": 1.62, "carbon_paid_eur_per_t": 0.0}, {"shipment_id": "IMP-2026-004", "importer_entity": "Demo NordBau GmbH", "member_state": "DE", "authority": "DEHSt", "origin_country": "TR", "cn_code": "2523 30 00", "taric_code": "UNSET", "category": "Cement", "sector_key": "cement", "quarter": "Q1_2026", "tonnes": 80.0, "supplier_id": "SUP-TR-04", "supplier_name": "Demo Marmara Cement Plant", "emissions_status": "Default fallback (+mark-up)", "has_actual": false, "missing_docs": "Operator Emissions Report V1.0 (XLSX); Actual embedded emissions data; Accredited verifier sign-off & NAB ref", "missing_count": 3, "discrepancy": "HIGH: Missing Y128/Y238 declarant TARIC code", "has_discrepancy": true, "default_tco2e_per_t": 1.44, "benchmark_tco2e_per_t": 0.766, "actual_tco2e_per_t": null, "carbon_paid_eur_per_t": 0.0}, {"shipment_id": "IMP-2026-005", "importer_entity": "Demo Benelux Agro BV", "member_state": "NL", "authority": "NEa", "origin_country": "EG", "cn_code": "3102 10 19", "taric_code": "Y137", "category": "Fertilisers", "sector_key": "fertilisers", "quarter": "Q3_2026", "tonnes": 200.0, "supplier_id": "SUP-EG-05", "supplier_name": "Demo Delta Fertilisers Co", "emissions_status": "Verified actuals", "has_actual": true, "missing_docs": "Third-country carbon price payment proof", "missing_count": 1, "discrepancy": "HIGH: Y137 de minimis mismatch (>50t entity)", "has_discrepancy": true, "default_tco2e_per_t": 1.4, "benchmark_tco2e_per_t": 0.85, "actual_tco2e_per_t": 1.22, "carbon_paid_eur_per_t": 5.0}, {"shipment_id": "IMP-2026-006", "importer_entity": "Demo Rhine Metals GmbH", "member_state": "DE", "authority": "DEHSt", "origin_country": "MA", "cn_code": "2804 10 00", "taric_code": "Y128", "category": "Hydrogen", "sector_key": "hydrogen", "quarter": "Q4_2026", "tonnes": 10.0, "supplier_id": "SUP-MA-06", "supplier_name": "Demo Atlas Green Hydrogen", "emissions_status": "Default fallback (+mark-up)", "has_actual": false, "missing_docs": "Accredited verifier sign-off & NAB ref", "missing_count": 1, "discrepancy": "RULE NOTE: Hydrogen has no 50t de minimis exemption", "has_discrepancy": false, "default_tco2e_per_t": 17.74, "benchmark_tco2e_per_t": 6.84, "actual_tco2e_per_t": null, "carbon_paid_eur_per_t": 0.0}], "params": {"q1_eur": 75.36, "q2_eur": 75.28, "q3_eur": 82.32, "factors": {"2026": 0.975, "2027": 0.95, "2028": 0.9}, "markups": {"iron_steel": {"2026": 0.1, "2027": 0.2, "2028": 0.3}, "aluminium": {"2026": 0.1, "2027": 0.2, "2028": 0.3}, "cement": {"2026": 0.1, "2027": 0.2, "2028": 0.3}, "hydrogen": {"2026": 0.1, "2027": 0.2, "2028": 0.3}, "fertilisers": {"2026": 0.01, "2027": 0.01, "2028": 0.01}, "electricity": {"2026": 0.0, "2027": 0.0, "2028": 0.0}}, "retention_years": 4}};
+      var TODAY = new Date().toISOString().slice(0, 10);
 
-      var elYear = document.getElementById("est-year");
-      var elTonnes = document.getElementById("est-tonnes");
-      var elActual = document.getElementById("est-actual");
-      var elDefault = document.getElementById("est-default");
-      var outIntensity = document.getElementById("out-marked-intensity");
-      var outActual = document.getElementById("out-actual-eur");
-      var outDefault = document.getElementById("out-default-eur");
-      var outGap = document.getElementById("out-gap-eur");
-
-      function fmtEur(n) {
-        return "€" + Math.round(n).toLocaleString("en-US");
+      function esc(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      function recalc() {
-        var yr = elYear.value;
-        var factor = factors[yr] || 0.975;
-        var markup = markups[yr] || 0.10;
-        var tonnes = Math.max(0, parseFloat(elTonnes.value) || 0);
-        var actualInt = Math.max(0, parseFloat(elActual.value) || 0);
-        var defInt = Math.max(0, parseFloat(elDefault.value) || 0);
-
-        var markedInt = defInt * (1 + markup);
-        var actualEur = tonnes * actualInt * factor * refPrice;
-        var defaultEur = tonnes * markedInt * factor * refPrice;
-        var gapEur = Math.max(0, defaultEur - actualEur);
-
-        outIntensity.textContent = markedInt.toFixed(3) + " tCO2e/t";
-        outActual.textContent = fmtEur(actualEur);
-        outDefault.textContent = fmtEur(defaultEur);
-        outGap.textContent = fmtEur(gapEur);
+      function downloadBlob(filename, content, mime) {
+        var blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
 
-      [elYear, elTonnes, elActual, elDefault].forEach(function (el) {
-        el.addEventListener("input", recalc);
-        el.addEventListener("change", recalc);
+      function copyText(text, statusEl, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            statusEl.textContent = msg;
+            statusEl.className = "status-msg status-ok show";
+          }).catch(function () {
+            statusEl.textContent = "Copy blocked by browser; please use Download or select the text above.";
+            statusEl.className = "status-msg status-err show";
+          });
+        } else {
+          statusEl.textContent = "Clipboard API unavailable; please use Download.";
+          statusEl.className = "status-msg status-err show";
+        }
+      }
+
+      /* ---------------- 1. SUPPLIER EVIDENCE TRACKER ---------------- */
+      var supBody = document.getElementById("sup-tbody");
+      var supCount = document.getElementById("sup-count");
+      var supBtns = document.querySelectorAll("[data-sup-filter]");
+      var activeSupFilter = "all";
+
+      function statusPill(status) {
+        if (status === "Complete") return '<span class="pill pill-ok">Complete</span>';
+        if (status === "Requires review") return '<span class="pill pill-warn">Requires review</span>';
+        return '<span class="pill pill-err">' + esc(status) + '</span>';
+      }
+
+      function renderSuppliers() {
+        var rows = DEMO.suppliers.filter(function (s) {
+          return activeSupFilter === "all" || s.filter_key === activeSupFilter;
+        });
+        supCount.textContent = "Showing " + rows.length + " of " + DEMO.suppliers.length + " synthetic suppliers";
+        supBody.innerHTML = rows.map(function (s) {
+          return (
+            "<tr>" +
+            "<td><strong>" + esc(s.supplier_name) + "</strong><br><span class='stat-k'>" + esc(s.supplier_id) + "</span></td>" +
+            "<td>" + esc(s.country) + "</td>" +
+            "<td>" + esc(s.installation) + "</td>" +
+            "<td>" + esc(s.category) + "<br><span class='stat-k'>CN " + esc(s.cn_code) + "</span></td>" +
+            "<td>" + esc(s.evidence_received) + "</td>" +
+            "<td>" + esc(s.missing_docs) + "</td>" +
+            "<td>" + statusPill(s.review_status) + "</td>" +
+            "<td>" + esc(s.last_updated) + "</td>" +
+            "<td>" + esc(s.followup_status) + "</td>" +
+            "<td><button type='button' class='btn btn-secondary btn-sm' data-draft-sup='" + esc(s.supplier_id) + "'>Draft Request</button></td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        document.querySelectorAll("[data-draft-sup]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-draft-sup");
+            loadSupplierIntoPack(id);
+            document.getElementById("request-pack").scrollIntoView({ behavior: "smooth" });
+          });
+        });
+      }
+
+      supBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeSupFilter = btn.getAttribute("data-sup-filter");
+          supBtns.forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          renderSuppliers();
+        });
       });
-      recalc();
+      renderSuppliers();
+
+      /* ---------------- 2. IMPORT PORTFOLIO DASHBOARD ---------------- */
+      var portSearch = document.getElementById("port-search");
+      var portEntity = document.getElementById("port-entity");
+      var portStatus = document.getElementById("port-status");
+      var portBody = document.getElementById("port-tbody");
+
+      DEMO.entities.forEach(function (e) {
+        var opt = document.createElement("option");
+        opt.value = e.importer_entity;
+        opt.textContent = e.importer_entity + " (" + e.member_state + ")";
+        portEntity.appendChild(opt);
+      });
+
+      function renderPortfolio() {
+        var q = (portSearch.value || "").trim().toLowerCase();
+        var ent = portEntity.value;
+        var st = portStatus.value;
+
+        var rows = DEMO.shipments.filter(function (r) {
+          if (ent !== "all" && r.importer_entity !== ent) return false;
+          if (st === "discrepancy" && !r.has_discrepancy) return false;
+          if (st === "missing_emissions" && r.has_actual) return false;
+          if (st === "verified_actuals" && !r.has_actual) return false;
+          if (q) {
+            var hay = (r.importer_entity + " " + r.shipment_id + " " + r.cn_code + " " + r.taric_code + " " + r.category + " " + r.supplier_name).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        var entSet = {};
+        var totalTonnes = 0;
+        var flags = 0;
+        rows.forEach(function (r) {
+          entSet[r.importer_entity] = true;
+          totalTonnes += r.tonnes;
+          if (r.has_discrepancy) flags += 1;
+        });
+
+        document.getElementById("port-kpi-entities").textContent = String(Object.keys(entSet).length);
+        document.getElementById("port-kpi-shipments").textContent = String(rows.length);
+        document.getElementById("port-kpi-tonnes").textContent = totalTonnes.toLocaleString("en-US", { maximumFractionDigits: 1 }) + " t";
+        document.getElementById("port-kpi-flags").textContent = String(flags);
+
+        portBody.innerHTML = rows.length ? rows.map(function (r) {
+          var discPill = r.has_discrepancy
+            ? '<span class="pill pill-err">' + esc(r.discrepancy) + '</span>'
+            : '<span class="pill pill-ok">' + esc(r.discrepancy) + '</span>';
+          var emPill = r.has_actual
+            ? '<span class="pill pill-ok">' + esc(r.emissions_status) + '</span>'
+            : '<span class="pill pill-warn">' + esc(r.emissions_status) + '</span>';
+          return (
+            "<tr>" +
+            "<td><strong>" + esc(r.importer_entity) + "</strong><br><span class='stat-k'>" + esc(r.member_state) + " / " + esc(r.authority) + "</span></td>" +
+            "<td>" + esc(r.shipment_id) + "<br><span class='stat-k'>Origin: " + esc(r.origin_country) + "</span></td>" +
+            "<td>" + esc(r.cn_code) + "<br><span class='stat-k'>TARIC: " + esc(r.taric_code) + "</span></td>" +
+            "<td>" + esc(r.category) + "</td>" +
+            "<td>" + r.tonnes.toLocaleString("en-US", { maximumFractionDigits: 1 }) + " t</td>" +
+            "<td>" + esc(r.supplier_name) + "<br><span class='stat-k'>" + esc(r.supplier_id) + "</span></td>" +
+            "<td>" + emPill + "</td>" +
+            "<td>" + esc(r.missing_docs) + "</td>" +
+            "<td>" + discPill + "</td>" +
+            "</tr>"
+          );
+        }).join("") : "<tr><td colspan='9'>No demonstration shipments match the current search/filter.</td></tr>";
+      }
+
+      [portSearch, portEntity, portStatus].forEach(function (el) {
+        el.addEventListener("input", renderPortfolio);
+        el.addEventListener("change", renderPortfolio);
+      });
+      renderPortfolio();
+
+      /* ---------------- 3. CARBON-COST EXPOSURE ENGINE ---------------- */
+      var sectorDefaults = {
+        iron_steel: { intensity: 2.31, benchmark: 1.364 },
+        aluminium: { intensity: 2.06, benchmark: 1.350 },
+        cement: { intensity: 1.44, benchmark: 0.766 },
+        fertilisers: { intensity: 1.40, benchmark: 0.850 },
+        hydrogen: { intensity: 17.74, benchmark: 6.840 },
+        electricity: { intensity: 0.65, benchmark: 0.000 }
+      };
+
+      var engSector = document.getElementById("eng-sector");
+      var engYear = document.getElementById("eng-year");
+      var engQuarter = document.getElementById("eng-quarter");
+      var engCustomWrap = document.getElementById("eng-custom-wrap");
+      var engCustomPrice = document.getElementById("eng-custom-price");
+      var engTonnes = document.getElementById("eng-tonnes");
+      var engBasis = document.getElementById("eng-basis");
+      var engIntensity = document.getElementById("eng-intensity");
+      var engBenchmark = document.getElementById("eng-benchmark");
+      var engPaid = document.getElementById("eng-paid");
+
+      engSector.addEventListener("change", function () {
+        var d = sectorDefaults[engSector.value] || sectorDefaults.iron_steel;
+        engIntensity.value = d.intensity;
+        engBenchmark.value = d.benchmark;
+        recalcEngine();
+      });
+
+      function getSelectedPrice() {
+        var q = engQuarter.value;
+        var p = DEMO.params;
+        if (q === "Q1_2026") return { price: p.q1_eur, label: "Published Q1 2026 (7 Apr 2026)", period: "Q1 2026" };
+        if (q === "Q2_2026") return { price: p.q2_eur, label: "Published Q2 2026 (6 Jul 2026)", period: "Q2 2026" };
+        if (q === "Q3_2026") return { price: p.q3_eur, label: "Published Q3 2026 (5 Oct 2026)", period: "Q3 2026" };
+        if (q === "Q4_2026_provisional") return { price: p.q3_eur, label: "Provisional Q4 2026 fallback using Q3 (official Q4 due 4 Jan 2027)", period: "Q4 2026 (Provisional)" };
+        var c = Math.max(0, parseFloat(engCustomPrice.value) || 0);
+        return { price: c, label: "User-entered planning price", period: "Custom planning scenario" };
+      }
+
+      function recalcEngine() {
+        var yr = engYear.value;
+        var sec = engSector.value;
+        var factor = (DEMO.params.factors && DEMO.params.factors[yr]) || 0.975;
+        var markupMap = (DEMO.params.markups && DEMO.params.markups[sec]) || { "2026": 0.10, "2027": 0.20, "2028": 0.30 };
+        var markup = engBasis.value === "default" ? (markupMap[yr] || 0) : 0;
+
+        engCustomWrap.style.display = engQuarter.value === "custom" ? "block" : "none";
+        var priceInfo = getSelectedPrice();
+        var certPrice = priceInfo.price;
+        var tonnes = Math.max(0, parseFloat(engTonnes.value) || 0);
+        var baseInt = Math.max(0, parseFloat(engIntensity.value) || 0);
+        var bench = Math.max(0, parseFloat(engBenchmark.value) || 0);
+        var paidEur = Math.max(0, parseFloat(engPaid.value) || 0);
+
+        var effInt = baseInt * (1 + markup);
+        var freeAdj = factor * 1.0 * bench;
+        var paidCerts = certPrice > 0 ? (paidEur / certPrice) : 0;
+        var netCertsPerT = Math.max(0, effInt - freeAdj - paidCerts);
+        var totalEstEur = tonnes * netCertsPerT * certPrice;
+
+        document.getElementById("eng-out-int").textContent = effInt.toFixed(3) + " tCO2e/t";
+        document.getElementById("eng-out-ded").textContent = (freeAdj + paidCerts).toFixed(3) + " tCO2e/t";
+        document.getElementById("eng-out-certs").textContent = netCertsPerT.toFixed(3) + " certs/t";
+        document.getElementById("eng-out-eur").textContent = "\u20ac" + Math.round(totalEstEur).toLocaleString("en-US");
+
+        document.getElementById("eng-meta-source").textContent = "Official 2026 EU CBAM quarterly certificate prices (EC), Reg. (EU) 2023/956, Reg. (EU) 2025/2083, IR (EU) 2025/2620, IR (EU) 2025/2621 & 2026/1740, IR (EU) 2026/2498.";
+        document.getElementById("eng-meta-date").textContent = TODAY;
+        document.getElementById("eng-meta-period").textContent = yr + " / " + priceInfo.period;
+        document.getElementById("eng-meta-assumptions").textContent =
+          "Price = EUR " + certPrice.toFixed(2) + " (" + priceInfo.label + "); CBAM factor = " + factor.toFixed(3) +
+          "; CSCF = 1.000; Default mark-up applied = +" + Math.round(markup * 100) + "%; Free-alloc deduction = " +
+          freeAdj.toFixed(3) + " tCO2e/t; Paid carbon deduction = " + paidCerts.toFixed(3) + " certs/t.";
+      }
+
+      [engYear, engQuarter, engCustomPrice, engTonnes, engBasis, engIntensity, engBenchmark, engPaid].forEach(function (el) {
+        el.addEventListener("input", recalcEngine);
+        el.addEventListener("change", recalcEngine);
+      });
+      recalcEngine();
+
+      /* ---------------- 4. SAMPLE REPORT GENERATOR + PURE-JS XLSX ---------------- */
+      function computeDemoExposureRows() {
+        var p = DEMO.params;
+        var qPrices = { "Q1_2026": p.q1_eur, "Q2_2026": p.q2_eur, "Q3_2026": p.q3_eur, "Q4_2026": p.q3_eur };
+        return DEMO.shipments.map(function (s) {
+          var price = qPrices[s.quarter] || p.q3_eur;
+          var factor = p.factors["2026"] || 0.975;
+          var markup = ((p.markups[s.sector_key] || {})["2026"]) || 0;
+          var freeAdj = factor * s.benchmark_tco2e_per_t;
+          var paidCerts = price > 0 ? (s.carbon_paid_eur_per_t / price) : 0;
+          var defMarked = s.default_tco2e_per_t * (1 + markup);
+          var defNet = Math.max(0, defMarked - freeAdj - paidCerts);
+          var defEur = s.tonnes * defNet * price;
+          var actNet = s.has_actual ? Math.max(0, s.actual_tco2e_per_t - freeAdj - paidCerts) : defNet;
+          var estEur = s.tonnes * actNet * price;
+          return {
+            shipment_id: s.shipment_id,
+            importer_entity: s.importer_entity,
+            category: s.category,
+            quarter: s.quarter,
+            tonnes: s.tonnes,
+            price_eur: price,
+            price_basis: s.quarter === "Q4_2026" ? "Provisional Q3 fallback (Q4 due 4 Jan 2027)" : "Published EC quarterly",
+            default_est_eur: Math.round(defEur * 100) / 100,
+            blended_est_eur: Math.round(estEur * 100) / 100,
+            gap_eur: Math.round((defEur - estEur) * 100) / 100
+          };
+        });
+      }
+
+      var repSelect = document.getElementById("rep-type");
+      var repPreview = document.getElementById("rep-preview");
+      var expRows = computeDemoExposureRows();
+
+      function buildReportDataset(kind) {
+        if (kind === "supplier_completeness") {
+          return {
+            title: "Supplier Completeness Summary (Demo)",
+            headers: ["Supplier ID", "Supplier", "Country", "Category", "Evidence Received", "Status", "Last Updated"],
+            rows: DEMO.suppliers.map(function (s) {
+              return [s.supplier_id, s.supplier_name, s.country, s.category, s.evidence_received, s.review_status, s.last_updated];
+            })
+          };
+        }
+        if (kind === "missing_docs") {
+          return {
+            title: "Missing-Document Exception Report (Demo)",
+            headers: ["Supplier ID", "Supplier", "Missing Documentation", "Follow-up Status"],
+            rows: DEMO.suppliers.filter(function (s) { return s.missing_count > 0; }).map(function (s) {
+              return [s.supplier_id, s.supplier_name, s.missing_docs, s.followup_status];
+            })
+          };
+        }
+        if (kind === "portfolio_summary") {
+          return {
+            title: "Import Portfolio & TARIC Discrepancy Summary (Demo)",
+            headers: ["Shipment", "Entity", "CN Code", "TARIC", "Tonnes", "Emissions Status", "Discrepancy Flag"],
+            rows: DEMO.shipments.map(function (s) {
+              return [s.shipment_id, s.importer_entity, s.cn_code, s.taric_code, s.tonnes, s.emissions_status, s.discrepancy];
+            })
+          };
+        }
+        if (kind === "exposure_report") {
+          return {
+            title: "Estimated Carbon-Cost Exposure Report (Demo — Non-Binding)",
+            headers: ["Shipment", "Entity", "Quarter", "Tonnes", "Price EUR", "Price Basis", "Default Est EUR", "Blended Est EUR"],
+            rows: expRows.map(function (r) {
+              return [r.shipment_id, r.importer_entity, r.quarter, r.tonnes, r.price_eur, r.price_basis, r.default_est_eur, r.blended_est_eur];
+            })
+          };
+        }
+        var totTonnes = expRows.reduce(function (a, b) { return a + b.tonnes; }, 0);
+        var totDef = expRows.reduce(function (a, b) { return a + b.default_est_eur; }, 0);
+        var totBld = expRows.reduce(function (a, b) { return a + b.blended_est_eur; }, 0);
+        var flagged = DEMO.shipments.filter(function (s) { return s.has_discrepancy; }).length;
+        var incomplete = DEMO.suppliers.filter(function (s) { return s.missing_count > 0; }).length;
+        return {
+          title: "Executive Management & Audit-Support Summary (Demo)",
+          headers: ["Metric", "Demonstration Value", "Notes / Limitations"],
+          rows: [
+            ["Reporting Period", "2026 Q1-Q4 (Synthetic Demo)", "Q4 uses provisional Q3 EUR 82.32 fallback pending 4 Jan 2027"],
+            ["Legal Entities Consolidated", String(DEMO.entities.length), "Synthetic DE & NL importer entities"],
+            ["Total Covered Tonnes", totTonnes.toFixed(1) + " t", "Includes 10t hydrogen (no 50t de minimis exemption)"],
+            ["Suppliers Missing Evidence", incomplete + " / " + DEMO.suppliers.length, "Requires accredited verification for actuals"],
+            ["TARIC / Scope Flags", String(flagged), "Includes Y137 mismatch & missing declarant code demos"],
+            ["Est. Exposure (With Defaults)", "EUR " + Math.round(totDef).toLocaleString("en-US"), "Business estimate only; not official CBAM liability"],
+            ["Est. Exposure (Blended Actuals)", "EUR " + Math.round(totBld).toLocaleString("en-US"), "Subject to accredited verification & Registry acceptance"]
+          ]
+        };
+      }
+
+      function renderReportPreview() {
+        var ds = buildReportDataset(repSelect.value);
+        var htmlRows = ds.rows.map(function (r) {
+          return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
+        }).join("");
+        repPreview.innerHTML =
+          "<div class='meta-box' style='margin-top:0;margin-bottom:12px;'>" +
+          "<p><strong>Report:</strong> " + esc(ds.title) + "</p>" +
+          "<p><strong>Generation Date:</strong> " + esc(TODAY) + " &bull; <strong>Reporting Period:</strong> 2026 (Q1&ndash;Q4 Demo) &bull; <strong>Entities:</strong> Demo Rhine Metals Group (Synthetic)</p>" +
+          "<p><strong>Source References:</strong> Reg. (EU) 2023/956, Reg. (EU) 2025/2083, IR (EU) 2025/2620, IR (EU) 2025/2621, IR (EU) 2026/1740, IR (EU) 2026/2498, EC Q1&ndash;Q3 2026 Certificate Prices.</p>" +
+          "<p><strong>Data-Quality &amp; Legal Disclaimer:</strong> Fictional demonstration data only. Estimates are not official CBAM declarations, accredited verification, or legally payable liabilities.</p>" +
+          "</div>" +
+          "<div class='table-scroll' tabindex='0'><table><thead><tr>" +
+          ds.headers.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
+          "</tr></thead><tbody>" + htmlRows + "</tbody></table></div>";
+      }
+
+      repSelect.addEventListener("change", renderReportPreview);
+      renderReportPreview();
+
+      document.getElementById("btn-dl-csv").addEventListener("click", function () {
+        var ds = buildReportDataset(repSelect.value);
+        var lines = [ds.headers].concat(ds.rows).map(function (row) {
+          return row.map(function (cell) {
+            return '"' + String(cell).replace(/"/g, '""') + '"';
+          }).join(",");
+        });
+        downloadBlob("cbamflow_demo_" + repSelect.value + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
+      });
+
+      document.getElementById("btn-dl-json").addEventListener("click", function () {
+        var ds = buildReportDataset(repSelect.value);
+        var out = {
+          generated_date: TODAY,
+          reporting_period: "2026 Q1-Q4 (Demo)",
+          entity_group: "Demo Synthetic Entities",
+          disclaimer: "Fictional demonstration data only; business estimate, not official CBAM liability.",
+          report: ds
+        };
+        downloadBlob("cbamflow_demo_" + repSelect.value + ".json", JSON.stringify(out, null, 2), "application/json");
+      });
+
+      document.getElementById("btn-print-pdf").addEventListener("click", function () {
+        var ds = buildReportDataset(repSelect.value);
+        var tableHtml = "<table border='1' cellspacing='0' cellpadding='6' style='border-collapse:collapse;width:100%;font-size:12px;'><thead><tr>" +
+          ds.headers.map(function (h) { return "<th style='background:#efefef;text-align:left;'>" + esc(h) + "</th>"; }).join("") +
+          "</tr></thead><tbody>" +
+          ds.rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") +
+          "</tbody></table>";
+        var docHtml = "<!doctype html><html><head><meta charset='utf-8'><title>" + esc(ds.title) + "</title></head>" +
+          "<body style='font-family:Segoe UI,Arial,sans-serif;color:#111;padding:28px;max-width:960px;margin:0 auto;'>" +
+          "<h1 style='font-family:Georgia,serif;margin-bottom:4px;'>CBAMFLOW &mdash; " + esc(ds.title) + "</h1>" +
+          "<p style='font-size:12px;color:#444;'>Generated: " + esc(TODAY) + " | Reporting Period: 2026 Q1-Q4 | Synthetic Demonstration Dataset</p>" +
+          "<hr/>" + tableHtml +
+          "<p style='margin-top:18px;font-size:11.5px;color:#444;'><strong>Data-Quality Limitations &amp; Disclaimer:</strong> Synthetic demonstration data only. Q4 2026 certificate pricing uses Q3 fallback pending official 4 Jan 2027 publication. Illustrative business estimate only; not an official CBAM declaration, legal advice, or accredited verification.</p>" +
+          "<script>window.onload=function(){window.print();};<\/script></body></html>";
+        var w = window.open("", "_blank");
+        if (w) {
+          w.document.open();
+          w.document.write(docHtml);
+          w.document.close();
+        } else {
+          downloadBlob("cbamflow_demo_management_report.html", docHtml, "text/html;charset=utf-8");
+        }
+      });
+
+      /* Minimal pure-JS store-ZIP (.xlsx) generator for 6-sheet Excel workbook */
+      var crcTable = (function () {
+        var tbl = [];
+        for (var n = 0; n < 256; n++) {
+          var c = n;
+          for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          tbl[n] = c >>> 0;
+        }
+        return tbl;
+      })();
+      function crc32(bytes) {
+        var c = 0xffffffff;
+        for (var i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+      function makeZip(entries) {
+        var enc = new TextEncoder();
+        var chunks = [];
+        var central = [];
+        var offset = 0;
+        entries.forEach(function (e) {
+          var nameB = enc.encode(e.name);
+          var dataB = enc.encode(e.data);
+          var crc = crc32(dataB);
+          var lh = new Uint8Array(30 + nameB.length);
+          var lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dataB.length, true);
+          lv.setUint32(22, dataB.length, true);
+          lv.setUint16(26, nameB.length, true);
+          lh.set(nameB, 30);
+          chunks.push(lh, dataB);
+
+          var ch = new Uint8Array(46 + nameB.length);
+          var cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataB.length, true);
+          cv.setUint32(24, dataB.length, true);
+          cv.setUint16(28, nameB.length, true);
+          cv.setUint32(42, offset, true);
+          ch.set(nameB, 46);
+          central.push(ch);
+          offset += lh.length + dataB.length;
+        });
+        var centralSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+        var end = new Uint8Array(22);
+        var ev = new DataView(end.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        return new Blob(chunks.concat(central, [end]), { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      }
+      function xmlEsc(v) {
+        return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function colName(idx) {
+        var s = "", n = idx + 1;
+        while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - m) / 26); }
+        return s;
+      }
+      function sheetXml(rows) {
+        var body = rows.map(function (r, rIdx) {
+          var cells = r.map(function (val, cIdx) {
+            var ref = colName(cIdx) + (rIdx + 1);
+            if (typeof val === "number" && isFinite(val)) {
+              return '<c r="' + ref + '"><v>' + val + '</v></c>';
+            }
+            return '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>';
+          }).join("");
+          return '<row r="' + (rIdx + 1) + '">' + cells + '</row>';
+        }).join("");
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + body + '</sheetData></worksheet>';
+      }
+
+      document.getElementById("btn-dl-xlsx").addEventListener("click", function () {
+        var execDs = buildReportDataset("executive");
+        var supDs = buildReportDataset("supplier_completeness");
+        var missDs = buildReportDataset("missing_docs");
+        var portDs = buildReportDataset("portfolio_summary");
+        var expDs = buildReportDataset("exposure_report");
+        var sheets = [
+          { name: "Executive_Summary", rows: [execDs.headers].concat(execDs.rows) },
+          { name: "Supplier_Evidence", rows: [supDs.headers].concat(supDs.rows) },
+          { name: "Missing_Docs", rows: [missDs.headers].concat(missDs.rows) },
+          { name: "Import_Portfolio", rows: [portDs.headers].concat(portDs.rows) },
+          { name: "Exposure_Estimate", rows: [expDs.headers].concat(expDs.rows) },
+          { name: "Regulatory_Notes", rows: [
+            ["Item", "Status", "Notes"],
+            ["Definitive Regime", "Verified Enacted", "Reg. (EU) 2023/956 & Reg. (EU) 2025/2083 (1 Jan 2026)"],
+            ["Q1-Q3 2026 Prices", "Published EC", "Q1 EUR 75.36 | Q2 EUR 75.28 | Q3 EUR 82.32"],
+            ["Q4 2026 Price", "Pending (4 Jan 2027)", "Demo uses Q3 fallback strictly as estimate"],
+            ["CCP Reg C(2026)8367", "Pending Scrutiny", "Adopted 25 Nov 2026; subject to EP/Council scrutiny"],
+            ["COM(2025) 989 (2028)", "Proposed Only", "Not enacted legislation; pending plenary & Council adoption"]
+          ] }
+        ];
+        var entries = [
+          {
+            name: "[Content_Types].xml",
+            data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+              '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+              '<Default Extension="xml" ContentType="application/xml"/>' +
+              sheets.map(function (_, i) {
+                return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+              }).join("") +
+              '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>'
+          },
+          {
+            name: "_rels/.rels",
+            data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'
+          },
+          {
+            name: "xl/_rels/workbook.xml.rels",
+            data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              sheets.map(function (_, i) {
+                return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>';
+              }).join("") + '</Relationships>'
+          },
+          {
+            name: "xl/workbook.xml",
+            data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+              sheets.map(function (s, i) {
+                return '<sheet name="' + xmlEsc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>';
+              }).join("") + '</sheets></workbook>'
+          }
+        ];
+        sheets.forEach(function (s, i) {
+          entries.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", data: sheetXml(s.rows) });
+        });
+        downloadBlob("cbamflow_demo_evidence_workbook.xlsx", makeZip(entries), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      });
+
+      /* ---------------- 5. SUPPLIER REQUEST PACK GENERATOR ---------------- */
+      var packPreset = document.getElementById("pack-preset");
+      var packSup = document.getElementById("pack-supplier");
+      var packCat = document.getElementById("pack-category");
+      var packCn = document.getElementById("pack-cn");
+      var packPeriod = document.getElementById("pack-period");
+      var packNotes = document.getElementById("pack-notes");
+      var packPreview = document.getElementById("pack-preview");
+      var packStatus = document.getElementById("pack-status");
+      var packChecks = document.querySelectorAll("[data-pack-item]");
+
+      DEMO.suppliers.forEach(function (s) {
+        var opt = document.createElement("option");
+        opt.value = s.supplier_id;
+        opt.textContent = s.supplier_name + " (" + s.country + " - " + s.category + ")";
+        packPreset.appendChild(opt);
+      });
+
+      function loadSupplierIntoPack(supId) {
+        var s = DEMO.suppliers.find(function (x) { return x.supplier_id === supId; });
+        if (!s) return;
+        packPreset.value = s.supplier_id;
+        packSup.value = s.supplier_name;
+        packCat.value = s.category;
+        packCn.value = s.cn_code;
+        var m = s.missing_docs.toLowerCase();
+        packChecks.forEach(function (cb) {
+          var k = cb.getAttribute("data-pack-item");
+          if (k === "installation") cb.checked = m.indexOf("installation") !== -1;
+          if (k === "operator_report") cb.checked = m.indexOf("operator") !== -1;
+          if (k === "actual_emissions") cb.checked = m.indexOf("actual") !== -1;
+          if (k === "verifier") cb.checked = m.indexOf("verifier") !== -1;
+          if (k === "carbon_price") cb.checked = m.indexOf("carbon price") !== -1;
+        });
+        renderPack();
+      }
+
+      function renderPack() {
+        var sup = (packSup.value || "").trim() || "Supplier Team";
+        var cat = packCat.value;
+        var cn = (packCn.value || "").trim() || "Covered CN Code";
+        var period = packPeriod.value;
+        var requested = [];
+        packChecks.forEach(function (cb) {
+          if (cb.checked) requested.push("- " + cb.value);
+        });
+        if (!requested.length) requested.push("- Completed EU CBAM Operator's Emissions Report template (V1.0 XLSX)");
+        var extra = (packNotes.value || "").trim();
+
+        var txt = [
+          "# MANUAL SUPPLIER INFORMATION REQUEST - REVIEW BEFORE SENDING",
+          "Subject: EU CBAM Emissions Evidence Request (" + sup + " | " + cat + " | " + period + ")",
+          "",
+          "Hello " + sup + " team,",
+          "",
+          "For EU CBAM definitive-regime reporting (" + period + ") covering " + cat + " shipments under CN " + cn + ",",
+          "please share the following installation-level documentation so our compliance team can review actual emissions",
+          "data instead of applying statutory default-value mark-ups:",
+          "",
+          requested.join("\n"),
+          extra ? ("\nAdditional context:\n" + extra) : "",
+          "",
+          "Notice: Prepared via CBAMFLOW for manual compliance review. Formal verification requires an accredited",
+          "CBAM verifier and official filing remains with the Authorised CBAM Declarant."
+        ].filter(function (x) { return x !== ""; }).join("\n");
+        packPreview.textContent = txt;
+      }
+
+      packPreset.addEventListener("change", function () {
+        if (packPreset.value !== "custom") loadSupplierIntoPack(packPreset.value);
+      });
+      [packSup, packCat, packCn, packPeriod, packNotes].forEach(function (el) {
+        el.addEventListener("input", renderPack);
+        el.addEventListener("change", renderPack);
+      });
+      packChecks.forEach(function (cb) { cb.addEventListener("change", renderPack); });
+      loadSupplierIntoPack("SUP-IN-02");
+
+      document.getElementById("btn-copy-pack").addEventListener("click", function () {
+        copyText(packPreview.textContent, packStatus, "Supplier request copied to clipboard for manual review.");
+      });
+      document.getElementById("btn-dl-pack").addEventListener("click", function () {
+        var slug = (packSup.value || "supplier").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        downloadBlob("cbamflow_request_" + slug + ".txt", packPreview.textContent + "\n", "text/plain;charset=utf-8");
+      });
+
+      /* ---------------- 6. PILOT REQUEST FORM (VALIDATED STATIC FALLBACK) ---------------- */
+      var pilotForm = document.getElementById("pilot-form");
+      var pilotMsg = document.getElementById("pilot-msg");
+      var pilotOutWrap = document.getElementById("pilot-out-wrap");
+      var pilotOutPre = document.getElementById("pilot-out-pre");
+      var lastPilotPayload = null;
+
+      pilotForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        pilotOutWrap.style.display = "none";
+        var hp = (document.getElementById("pf-hp").value || "").trim();
+        if (hp) {
+          pilotMsg.textContent = "Submission blocked by automated spam check.";
+          pilotMsg.className = "status-msg status-err show";
+          return;
+        }
+        var name = (document.getElementById("pf-name").value || "").trim();
+        var email = (document.getElementById("pf-email").value || "").trim();
+        var company = (document.getElementById("pf-company").value || "").trim();
+        var website = (document.getElementById("pf-website").value || "").trim();
+        var country = (document.getElementById("pf-country").value || "").trim();
+        var btype = document.getElementById("pf-btype").value;
+        var supCount = document.getElementById("pf-suppliers").value;
+        var volume = document.getElementById("pf-volume").value;
+        var challenge = document.getElementById("pf-challenge").value;
+        var notes = (document.getElementById("pf-notes").value || "").trim();
+        var human = (document.getElementById("pf-human").value || "").trim();
+        var consent = document.getElementById("pf-consent").checked;
+
+        var errs = [];
+        var emailPattern = new RegExp("^[^\\s\\x40]+\\x40[^\\s\\x40]+\\.[^\\s\\x40]+$");
+        if (name.length < 2) errs.push("Full name is required.");
+        if (!emailPattern.test(email)) errs.push("Valid business email address is required.");
+        if (company.length < 2) errs.push("Company name is required.");
+        if (country.length < 2) errs.push("Country is required.");
+        if (website && website.indexOf(".") === -1) errs.push("Enter a valid company website or leave blank.");
+        if (human !== "7") errs.push("Human verification answer must equal 7.");
+        if (!consent) errs.push("Consent checkbox is required before generating your request brief.");
+
+        if (errs.length) {
+          pilotMsg.textContent = errs.join(" ");
+          pilotMsg.className = "status-msg status-err show";
+          return;
+        }
+
+        lastPilotPayload = {
+          request_type: "CBAMFLOW_TWO_WEEK_PILOT_BRIEF",
+          generated_utc: new Date().toISOString(),
+          static_site_notice: "Generated locally in browser; no server backend is connected to this GitHub Pages site.",
+          contact: { full_name: name, business_email: email, company: company, website: website, country: country },
+          profile: { business_type: btype, approx_suppliers: supCount, approx_volume: volume, main_challenge: challenge },
+          additional_notes: notes,
+          explicit_consent_confirmed: true
+        };
+        pilotOutPre.textContent = JSON.stringify(lastPilotPayload, null, 2);
+        pilotOutWrap.style.display = "block";
+        pilotMsg.textContent = "Validated locally! Because this static GitHub Pages site has no backend server, please copy or download the request brief below and attach it in your reply thread.";
+        pilotMsg.className = "status-msg status-ok show";
+      });
+
+      document.getElementById("btn-copy-pilot").addEventListener("click", function () {
+        if (!lastPilotPayload) return;
+        copyText(pilotOutPre.textContent, pilotMsg, "Pilot request brief copied to clipboard.");
+      });
+      document.getElementById("btn-dl-pilot").addEventListener("click", function () {
+        if (!lastPilotPayload) return;
+        downloadBlob("cbamflow_pilot_request.json", pilotOutPre.textContent, "application/json");
+      });
     })();
   </script>
+
 </body>
 </html>
