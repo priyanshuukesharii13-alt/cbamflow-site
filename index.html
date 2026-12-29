@@ -8,35 +8,41 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="CBAMFLOW — Supplier Emissions &amp; CBAM Evidence Intelligence" />
   <meta property="og:description" content="Consolidate multi-entity EU CBAM imports, audit supplier emissions evidence against the Dec 2026 Operator Template V1.0, and quantify 2026-2028 default mark-up exposure." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d262b'/%3E%3Cpath d='M7 16c0-5 4-9 9-9h7v4h-7a5 5 0 0 0 0 10h7v4h-7c-5 0-9-4-9-9z' fill='%2346c2b0'/%3E%3Ccircle cx='21' cy='16' r='3' fill='%23b7efe8'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2428'/%3E%3Cpath d='M7 16c0-5 4-9 9-9h7v4h-7a5 5 0 0 0 0 10h7v4h-7c-5 0-9-4-9-9z' fill='%23d95f24'/%3E%3Ccircle cx='21' cy='16' r='3' fill='%23f8f6f1'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0d262b;
-      --bg-elev: #102e34;
-      --card: #13363c;
-      --card-hover: #174047;
-      --border: #245760;
-      --pearl: #f4f7f7;
-      --muted: #b8cccc;
-      --teal: #46c2b0;
-      --teal-soft: #b7efe8;
-      --chip: #1c535d;
-      --warn: #e9b872;
+      --bg: #1f2428;
+      --card: #292f35;
+      --surface-alt: #323940;
+      --border: #3f4852;
+      --ivory: #f8f6f1;
+      --muted: #c8c4bc;
+      --accent: #d95f24;
+      --accent-hover: #eb6f32;
+      --chip: #3b2a22;
+      --chip-text: #ffd4bd;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      background: radial-gradient(circle at top right, #133b43 0%, var(--bg) 52%);
-      color: var(--pearl);
+      background: radial-gradient(circle at top right, #2a2f35 0%, var(--bg) 56%);
+      color: var(--ivory);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: var(--teal); text-decoration: none; }
+    button, input, select {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+    h1, h2, h3, .brand {
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      letter-spacing: -0.015em;
+    }
+    a { color: var(--accent-hover); text-decoration: none; }
     a:hover { text-decoration: underline; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
-      outline: 2px solid var(--teal);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
     .wrap { width: min(100%, 1120px); margin: 0 auto; padding: clamp(20px, 4vw, 40px) clamp(16px, 3vw, 28px) 64px; }
@@ -47,22 +53,22 @@
     }
     .brand-link {
       display: inline-flex; align-items: center; gap: 10px;
-      font-weight: 700; letter-spacing: 0.08em; font-size: 16px; color: var(--teal-soft);
+      font-weight: 700; font-size: 18px; color: var(--ivory);
       text-decoration: none;
     }
-    .brand-link:hover { text-decoration: none; }
+    .brand-link:hover { text-decoration: none; color: var(--ivory); }
     .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; }
     .nav-links a { color: var(--muted); font-weight: 500; }
-    .nav-links a:hover { color: var(--pearl); text-decoration: none; }
+    .nav-links a:hover { color: var(--ivory); text-decoration: none; }
     .tag {
-      display: inline-block; background: var(--chip); color: #d8f3f0;
+      display: inline-block; background: var(--chip); color: var(--chip-text);
       padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--border);
+      border: 1px solid #593b2d;
     }
     .hero { padding: 8px 0 10px; }
     h1 {
-      font-size: clamp(1.95rem, 4.3vw, 3.1rem); line-height: 1.13;
-      margin: 14px 0 16px; max-width: 850px; letter-spacing: -0.02em;
+      font-size: clamp(2rem, 4.3vw, 3.1rem); line-height: 1.14;
+      margin: 14px 0 16px; max-width: 850px;
     }
     .lead { font-size: clamp(1rem, 1.4vw, 1.12rem); color: var(--muted); max-width: 760px; margin: 0 0 24px; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
@@ -71,73 +77,75 @@
       padding: 11px 18px; border-radius: 9px; font-weight: 600; font-size: 14px;
       transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
     }
-    .btn-primary { background: var(--teal); color: #072024; border: 1px solid var(--teal); }
-    .btn-primary:hover { background: #5cd0bf; text-decoration: none; transform: translateY(-1px); }
-    .btn-secondary { background: var(--card); color: var(--pearl); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: var(--card-hover); border-color: var(--teal); text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: var(--ivory); border: 1px solid var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); text-decoration: none; transform: translateY(-1px); }
+    .btn-secondary { background: var(--card); color: var(--ivory); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--surface-alt); border-color: var(--accent); text-decoration: none; transform: translateY(-1px); }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; margin: 22px 0 44px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: clamp(16px, 2.4vw, 22px);
       transition: border-color 0.18s ease, background-color 0.18s ease;
     }
-    .card:hover { border-color: #367b87; background: var(--card-hover); }
-    .stat-v { font-size: clamp(1.4rem, 2.2vw, 1.7rem); font-weight: 700; color: var(--teal-soft); }
+    .card:hover { border-color: var(--accent); background: var(--surface-alt); }
+    .stat-v { font-size: clamp(1.4rem, 2.2vw, 1.7rem); font-weight: 700; color: var(--ivory); font-variant-numeric: tabular-nums; }
     .stat-k { font-size: 13px; color: var(--muted); margin-top: 6px; }
     section { margin-top: clamp(36px, 5vw, 56px); }
-    h2 { font-size: clamp(1.35rem, 2.4vw, 1.65rem); margin: 0 0 10px; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); margin: 0 0 10px; }
     .section-sub { color: var(--muted); margin: 0 0 20px; max-width: 760px; font-size: 15px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
     .step-num {
-      display: inline-block; font-size: 12px; font-weight: 700; color: var(--teal);
+      display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent-hover);
       text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
     }
-    h3 { margin: 0 0 10px; font-size: 1.08rem; color: var(--pearl); }
-    ul { padding-left: 18px; margin: 0; color: #dce8e8; }
-    li { margin-bottom: 8px; }
+    h3 { margin: 0 0 10px; font-size: 1.12rem; color: var(--ivory); }
+    ul { padding-left: 18px; margin: 0; color: var(--ivory); }
+    li { margin-bottom: 8px; color: #e8e4dc; }
     .calc-shell {
-      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: clamp(18px, 3vw, 26px);
     }
     .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; align-items: end; }
-    .field label { display: block; font-size: 13px; color: var(--teal-soft); font-weight: 600; margin-bottom: 6px; }
+    .field label { display: block; font-size: 13px; color: var(--ivory); font-weight: 600; margin-bottom: 6px; }
     .field input, .field select {
       width: 100%; padding: 10px 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: #091d21; color: var(--pearl);
-      font-size: 15px; font-family: inherit;
+      border: 1px solid var(--border); background: #161a1d; color: var(--ivory);
+      font-size: 15px; font-variant-numeric: tabular-nums;
     }
     .calc-results {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
       gap: 12px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border);
     }
-    .res-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-    .res-box.highlight { border-color: var(--teal); background: #16444c; }
+    .res-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .res-box.highlight { border-color: var(--accent); background: var(--surface-alt); }
     .res-lbl { font-size: 12px; color: var(--muted); }
-    .res-val { font-size: 1.35rem; font-weight: 700; color: var(--teal-soft); margin-top: 4px; }
+    .res-val { font-size: 1.35rem; font-weight: 700; color: var(--ivory); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .res-box.highlight .res-val { color: var(--chip-text); }
     .price-banner {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
       gap: 14px; margin-bottom: 16px;
     }
-    .price-v { font-size: 1.6rem; font-weight: 700; color: var(--teal-soft); }
+    .price-v { font-size: 1.6rem; font-weight: 700; color: var(--ivory); font-variant-numeric: tabular-nums; }
     .price-note { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .faq-list { display: grid; gap: 10px; }
     details {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px 18px;
+      padding: 14px 18px; transition: border-color 0.18s ease;
     }
-    details[open] { border-color: var(--teal); }
+    details:hover { border-color: var(--accent); }
+    details[open] { border-color: var(--accent); background: var(--surface-alt); }
     summary {
-      cursor: pointer; font-weight: 600; color: var(--pearl);
+      cursor: pointer; font-weight: 600; color: var(--ivory);
       list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; color: var(--teal); font-weight: 700; font-size: 18px; }
+    summary::after { content: "+"; color: var(--accent-hover); font-weight: 700; font-size: 18px; }
     details[open] summary::after { content: "-"; }
     details p { margin: 12px 0 0; color: var(--muted); font-size: 14.5px; }
     .callout {
-      margin-top: 28px; background: #19424a; border-left: 4px solid var(--teal);
-      padding: 16px 20px; border-radius: 8px; font-size: 14px; color: #dce8e8;
+      margin-top: 28px; background: var(--surface-alt); border-left: 4px solid var(--accent);
+      padding: 16px 20px; border-radius: 8px; font-size: 14px; color: var(--ivory);
     }
     footer {
       margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--border);
@@ -149,11 +157,11 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <a class="brand-link" href="#top" aria-label="CBAMFLOW home">
+      <a class="brand-link brand" href="#top" aria-label="CBAMFLOW home">
         <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="7" fill="#13363c" stroke="#245760"/>
-          <path d="M8 16c0-4.4 3.6-8 8-8h6v3.5h-6a4.5 4.5 0 0 0 0 9h6V24h-6c-4.4 0-8-3.6-8-8z" fill="#46c2b0"/>
-          <circle cx="20.5" cy="16" r="2.7" fill="#b7efe8"/>
+          <rect width="32" height="32" rx="7" fill="#1f2428" stroke="#3f4852"/>
+          <path d="M8 16c0-4.4 3.6-8 8-8h6v3.5h-6a4.5 4.5 0 0 0 0 9h6V24h-6c-4.4 0-8-3.6-8-8z" fill="#d95f24"/>
+          <circle cx="20.5" cy="16" r="2.7" fill="#f8f6f1"/>
         </svg>
         <span>CBAMFLOW</span>
       </a>
