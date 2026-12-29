@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CBAMFLOW — Supplier Emissions &amp; CBAM Evidence Intelligence</title>
+  <meta name="description" content="Decision-support and supplier evidence readiness for EU CBAM importers and customs intermediaries: multi-entity consolidation, Operator Emissions Report V1.0 gap audits, TARIC/EEA checks, and 2026-2028 exposure modeling." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CBAMFLOW — Supplier Emissions &amp; CBAM Evidence Intelligence" />
+  <meta property="og:description" content="Consolidate multi-entity EU CBAM imports, audit supplier emissions evidence against the Dec 2026 Operator Template V1.0, and quantify 2026-2028 default mark-up exposure." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d262b'/%3E%3Cpath d='M7 16c0-5 4-9 9-9h7v4h-7a5 5 0 0 0 0 10h7v4h-7c-5 0-9-4-9-9z' fill='%2346c2b0'/%3E%3Ccircle cx='21' cy='16' r='3' fill='%23b7efe8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0d262b;
+      --bg-elev: #102e34;
+      --card: #13363c;
+      --card-hover: #174047;
+      --border: #245760;
+      --pearl: #f4f7f7;
+      --muted: #b8cccc;
+      --teal: #46c2b0;
+      --teal-soft: #b7efe8;
+      --chip: #1c535d;
+      --warn: #e9b872;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top right, #133b43 0%, var(--bg) 52%);
+      color: var(--pearl);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+    .wrap { width: min(100%, 1120px); margin: 0 auto; padding: clamp(20px, 4vw, 40px) clamp(16px, 3vw, 28px) 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 14px; padding-bottom: 18px; margin-bottom: clamp(24px, 4vw, 42px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-link {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 700; letter-spacing: 0.08em; font-size: 16px; color: var(--teal-soft);
+      text-decoration: none;
+    }
+    .brand-link:hover { text-decoration: none; }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--pearl); text-decoration: none; }
+    .tag {
+      display: inline-block; background: var(--chip); color: #d8f3f0;
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .hero { padding: 8px 0 10px; }
+    h1 {
+      font-size: clamp(1.95rem, 4.3vw, 3.1rem); line-height: 1.13;
+      margin: 14px 0 16px; max-width: 850px; letter-spacing: -0.02em;
+    }
+    .lead { font-size: clamp(1rem, 1.4vw, 1.12rem); color: var(--muted); max-width: 760px; margin: 0 0 24px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 18px; border-radius: 9px; font-weight: 600; font-size: 14px;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .btn-primary { background: var(--teal); color: #072024; border: 1px solid var(--teal); }
+    .btn-primary:hover { background: #5cd0bf; text-decoration: none; transform: translateY(-1px); }
+    .btn-secondary { background: var(--card); color: var(--pearl); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--card-hover); border-color: var(--teal); text-decoration: none; transform: translateY(-1px); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; margin: 22px 0 44px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: clamp(16px, 2.4vw, 22px);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .card:hover { border-color: #367b87; background: var(--card-hover); }
+    .stat-v { font-size: clamp(1.4rem, 2.2vw, 1.7rem); font-weight: 700; color: var(--teal-soft); }
+    .stat-k { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    section { margin-top: clamp(36px, 5vw, 56px); }
+    h2 { font-size: clamp(1.35rem, 2.4vw, 1.65rem); margin: 0 0 10px; letter-spacing: -0.01em; }
+    .section-sub { color: var(--muted); margin: 0 0 20px; max-width: 760px; font-size: 15px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+    .step-num {
+      display: inline-block; font-size: 12px; font-weight: 700; color: var(--teal);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+    }
+    h3 { margin: 0 0 10px; font-size: 1.08rem; color: var(--pearl); }
+    ul { padding-left: 18px; margin: 0; color: #dce8e8; }
+    li { margin-bottom: 8px; }
+    .calc-shell {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
+      padding: clamp(18px, 3vw, 26px);
+    }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; align-items: end; }
+    .field label { display: block; font-size: 13px; color: var(--teal-soft); font-weight: 600; margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #091d21; color: var(--pearl);
+      font-size: 15px; font-family: inherit;
+    }
+    .calc-results {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: 12px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .res-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .res-box.highlight { border-color: var(--teal); background: #16444c; }
+    .res-lbl { font-size: 12px; color: var(--muted); }
+    .res-val { font-size: 1.35rem; font-weight: 700; color: var(--teal-soft); margin-top: 4px; }
+    .price-banner {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 14px; margin-bottom: 16px;
+    }
+    .price-v { font-size: 1.6rem; font-weight: 700; color: var(--teal-soft); }
+    .price-note { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .faq-list { display: grid; gap: 10px; }
+    details {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 18px;
+    }
+    details[open] { border-color: var(--teal); }
+    summary {
+      cursor: pointer; font-weight: 600; color: var(--pearl);
+      list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--teal); font-weight: 700; font-size: 18px; }
+    details[open] summary::after { content: "-"; }
+    details p { margin: 12px 0 0; color: var(--muted); font-size: 14.5px; }
+    .callout {
+      margin-top: 28px; background: #19424a; border-left: 4px solid var(--teal);
+      padding: 16px 20px; border-radius: 8px; font-size: 14px; color: #dce8e8;
+    }
+    footer {
+      margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      color: var(--muted); font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand-link" href="#top" aria-label="CBAMFLOW home">
+        <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#13363c" stroke="#245760"/>
+          <path d="M8 16c0-4.4 3.6-8 8-8h6v3.5h-6a4.5 4.5 0 0 0 0 9h6V24h-6c-4.4 0-8-3.6-8-8z" fill="#46c2b0"/>
+          <circle cx="20.5" cy="16" r="2.7" fill="#b7efe8"/>
+        </svg>
+        <span>CBAMFLOW</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#estimator">Estimator</a>
+        <a href="#pilot-scope">Pilot Scope</a>
+        <a href="#faq">FAQ</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+      <span class="tag">EU CBAM Definitive Regime &bull; Pilot Validation</span>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <span class="tag">Built for EU Importers &amp; Customs Intermediaries</span>
+        <h1 id="hero-title">Stop chasing overseas CBAM supplier spreadsheets before 2027 certificate purchases.</h1>
+        <p class="lead">
+          CBAMFLOW consolidates multi-entity imports, audits incoming supplier evidence against the official
+          18 Dec 2026 EU Operator Emissions Report V1.0 template, flags TARIC &amp; EEA scope risks,
+          and models 2026&ndash;2028 certificate exposure without replacing your declarant or verifier.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#pilot-scope">Review 2-Week Pilot Scope</a>
+          <a class="btn btn-secondary" href="#estimator">Estimate Default Mark-up Exposure</a>
+        </div>
+
+        <div class="stats" aria-label="Key EU CBAM 2026-2027 benchmarks">
+          <div class="card">
+            <div class="stat-v">&euro;82.32</div>
+            <div class="stat-k">Q3 2026 published CBAM certificate price (Q1 &euro;75.36, Q2 &euro;75.28; Q4 due 4 Jan 2027)</div>
+          </div>
+          <div class="card">
+            <div class="stat-v">+10% &rarr; +30%</div>
+            <div class="stat-k">Default-value mark-ups (2026&ndash;2028) for steel, aluminium, cement &amp; H<sub>2</sub></div>
+          </div>
+          <div class="card">
+            <div class="stat-v">1 Feb 2027*</div>
+            <div class="stat-k">Targeted CCP sales launch (&euro;0.05/cert fee, EUR only)</div>
+          </div>
+          <div class="card">
+            <div class="stat-v">30 Sep 2027</div>
+            <div class="stat-k">First annual CBAM declaration &amp; surrender deadline</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" aria-labelledby="how-title">
+        <h2 id="how-title">How CBAMFLOW Works in 3 Practical Steps</h2>
+        <p class="section-sub">
+          Designed for multi-entity importers and customs teams outgrowing ad-hoc Excel trackers ahead of 2027 certificate purchases.
+        </p>
+        <div class="grid-3">
+          <article class="card">
+            <div class="step-num">Step 01</div>
+            <h3>Consolidate Multi-Entity Shipments</h3>
+            <p class="stat-k">
+              Roll up CN/TARIC entries across legal entities, test the 50-tonne mass threshold across EU-27 plus Norway &amp; Iceland (from 1 Jan 2027), and flag Y128 / Y238 / Y137 customs gaps.
+            </p>
+          </article>
+          <article class="card">
+            <div class="step-num">Step 02</div>
+            <h3>Audit Supplier Evidence &amp; Chase Gaps</h3>
+            <p class="stat-k">
+              Check installation reports against the EU Operator Emissions Report V1.0 structure, third-country carbon price deductions (IR 2026/2498), and generate manual supplier request packs.
+            </p>
+          </article>
+          <article class="card">
+            <div class="step-num">Step 03</div>
+            <h3>Export Audit Workbook &amp; 4-Year Archive</h3>
+            <p class="stat-k">
+              Deliver a 6-tab executive Excel workbook, CCP purchase batching plan (1&ndash;99,999 cert requests), Article 26 penalty stress test, and SHA-256 tamper-evident retention manifest.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="estimator" aria-labelledby="est-title">
+        <h2 id="est-title">Default Mark-up Exposure Estimator (Illustrative)</h2>
+        <p class="section-sub">
+          Quantify how escalating EU default-value mark-ups (+10% in 2026, +20% in 2027, +30% in 2028) affect certificate exposure when verified supplier actuals are missing. Runs 100% locally in your browser.
+        </p>
+        <div class="calc-shell">
+          <div class="calc-grid">
+            <div class="field">
+              <label for="est-year">Import Year (CBAM Factor &amp; Mark-up)</label>
+              <select id="est-year">
+                <option value="2026">2026 (Factor 0.975 | +10% mark-up)</option>
+                <option value="2027">2027 (Factor 0.950 | +20% mark-up)</option>
+                <option value="2028">2028 (Factor 0.900 | +30% mark-up)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="est-tonnes">Annual Covered Tonnes (t)</label>
+              <input id="est-tonnes" type="number" min="1" max="1000000" step="10" value="500" />
+            </div>
+            <div class="field">
+              <label for="est-actual">Verified Actual Intensity (tCO2e / t)</label>
+              <input id="est-actual" type="number" min="0" max="20" step="0.05" value="1.65" />
+            </div>
+            <div class="field">
+              <label for="est-default">Base EU Default Intensity (tCO2e / t)</label>
+              <input id="est-default" type="number" min="0" max="25" step="0.05" value="2.15" />
+            </div>
+          </div>
+
+          <div class="calc-results" aria-live="polite">
+            <div class="res-box">
+              <div class="res-lbl">Marked-Up Default Intensity</div>
+              <div class="res-val" id="out-marked-intensity">2.365 tCO2e/t</div>
+            </div>
+            <div class="res-box">
+              <div class="res-lbl">Exposure With Actual Data</div>
+              <div class="res-val" id="out-actual-eur">&euro;66,216</div>
+            </div>
+            <div class="res-box">
+              <div class="res-lbl">Exposure With Marked-Up Defaults</div>
+              <div class="res-val" id="out-default-eur">&euro;94,904</div>
+            </div>
+            <div class="res-box highlight">
+              <div class="res-lbl">Illustrative Annual Savings Potential</div>
+              <div class="res-val" id="out-gap-eur">&euro;28,688</div>
+            </div>
+          </div>
+          <p class="stat-k" style="margin:14px 0 0;">
+            Illustrative planning estimate using the Q3 2026 published certificate price (&euro;82.32/tCO2e) before free-allocation benchmarks or third-country carbon price deductions. Not legal, tax, or financial advice, and not an official CBAM calculation.
+          </p>
+        </div>
+      </section>
+
+      <section id="pilot-scope" aria-labelledby="pilot-title">
+        <h2 id="pilot-title">2-Week Paid Pilot Scope &amp; Transparent Pricing</h2>
+        <p class="section-sub">
+          Validate value on your real import entities and supplier spreadsheets in two weeks before committing to an ongoing monthly rollout.
+        </p>
+
+        <div class="price-banner">
+          <div class="card">
+            <div class="step-num">Entry Engagement</div>
+            <div class="price-v">USD 1,000 <span style="font-size:1rem;color:var(--muted);font-weight:500;">(~EUR 938)</span></div>
+            <div class="price-note">Fixed-scope 2-week paid pilot across your priority entities &amp; suppliers.</div>
+          </div>
+          <div class="card">
+            <div class="step-num">Ongoing Target Tier</div>
+            <div class="price-v">USD 2,000/mo <span style="font-size:1rem;color:var(--muted);font-weight:500;">(~EUR 1,875/mo)</span></div>
+            <div class="price-note">Multi-entity monitoring (~EUR 22,502/yr at 0.9376 EUR/USD snapshot, 29 Dec 2026).</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Included Pilot Deliverables (Weeks 1&ndash;2)</h3>
+            <ul>
+              <li>Multi-entity shipment consolidation &amp; 50-tonne threshold audit (EU-27 + NO + IS from 1 Jan 2027).</li>
+              <li>Operator Emissions Report V1.0 gap audit (required sheets, process/good limits &amp; precursor checks).</li>
+              <li>TARIC entry compliance check (Y128 / Y238 / Y137) &amp; IR (EU) 2026/2498 deduction review.</li>
+              <li>2026&ndash;2028 Article 26 penalty stress-testing &amp; CCP purchase batch plan (1&ndash;99,999 cert requests).</li>
+              <li>6-tab executive Excel audit workbook, manual supplier chase packs &amp; 4-year SHA-256 retention manifest.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Explicit Out-of-Scope Boundaries</h3>
+            <ul>
+              <li>Does <strong>not</strong> act as your Authorised CBAM Declarant or submit official CBAM Registry filings.</li>
+              <li>Does <strong>not</strong> replace accredited third-party verifiers under Delegated Regulation (EU) 2025/2551.</li>
+              <li>Does <strong>not</strong> replace licensed customs brokers on import declarations.</li>
+              <li>Does <strong>not</strong> provide formal legal, tax, or regulatory counsel.</li>
+              <li>Does <strong>not</strong> send automated emails to your suppliers without your manual review and approval.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Regulatory Watch Caveats:</strong> *Targeted 1 Feb 2027 Common Central Platform sales start date remains subject to final EU scrutiny of Delegated Regulation C(2026)8367. Official Q4 2026 CBAM certificate price is due 4 Jan 2027 (Transitional Declarant Portal closes 4 Jan 2027; save quarterly reports by 3 Jan 2027). Proposed downstream scope extension COM(2025) 989 (417 tariff lines from 1 Jan 2028) remains subject to formal plenary and Council adoption.
+        </div>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details>
+            <summary>Why not track supplier emissions purely in ad-hoc spreadsheets?</summary>
+            <p>Spreadsheets break down across multiple importing legal entities, evolving CN/TARIC codes (Y128/Y238/Y137), Operator Emissions Report V1.0 sheet/limit rules, and 4-year tamper-evident audit retention under Regulation (EU) 2025/2083.</p>
+          </details>
+          <details>
+            <summary>How is CBAMFLOW different from self-serve single-entity calculators?</summary>
+            <p>Lower-cost self-serve tools leave your team doing the multi-entity consolidation, supplier gap chasing, and customs cross-checks manually. CBAMFLOW starts with a hands-on 2-week paid pilot that delivers audit-ready workbooks and supplier evidence packs.</p>
+          </details>
+          <details>
+            <summary>Does CBAMFLOW replace our customs broker or Authorised CBAM Declarant?</summary>
+            <p>No. CBAMFLOW organizes supplier evidence, models certificate exposure, and flags TARIC/EEA discrepancies so your declarant and customs broker receive clean, verified inputs.</p>
+          </details>
+          <details>
+            <summary>Do we still need an accredited verifier?</summary>
+            <p>Yes, where actual embedded emissions are claimed under Regulation (EU) 2023/956 and Delegated Regulation (EU) 2025/2551. CBAMFLOW prepares clean installation evidence packs in advance so verification is faster and less error-prone.</p>
+          </details>
+          <details>
+            <summary>Which countries and downstream timelines should we watch in 2027&ndash;2028?</summary>
+            <p>EU-27 plus Norway and Iceland apply CBAM from 1 Jan 2027 (with authorisation flexibility through 31 Mar 2027). Separately, provisional proposal COM(2025) 989 targets 417 downstream steel- and aluminium-intensive tariff lines from 1 Jan 2028, pending formal adoption.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>CBAMFLOW Pilot Validation &bull; Owner: Priyanshu Keshari &bull; Contact via existing outreach reply thread.</div>
+      <div>
+        <a href="privacy.html">Privacy &amp; Cookie-Free Notice</a> &bull; Zero third-party trackers or browser storage.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var factors = {
+        "2026": 0.975,
+        "2027": 0.950,
+        "2028": 0.900
+      };
+      var markups = {
+        "2026": 0.10,
+        "2027": 0.20,
+        "2028": 0.30
+      };
+      var refPrice = 82.32;
+
+      var elYear = document.getElementById("est-year");
+      var elTonnes = document.getElementById("est-tonnes");
+      var elActual = document.getElementById("est-actual");
+      var elDefault = document.getElementById("est-default");
+      var outIntensity = document.getElementById("out-marked-intensity");
+      var outActual = document.getElementById("out-actual-eur");
+      var outDefault = document.getElementById("out-default-eur");
+      var outGap = document.getElementById("out-gap-eur");
+
+      function fmtEur(n) {
+        return "€" + Math.round(n).toLocaleString("en-US");
+      }
+
+      function recalc() {
+        var yr = elYear.value;
+        var factor = factors[yr] || 0.975;
+        var markup = markups[yr] || 0.10;
+        var tonnes = Math.max(0, parseFloat(elTonnes.value) || 0);
+        var actualInt = Math.max(0, parseFloat(elActual.value) || 0);
+        var defInt = Math.max(0, parseFloat(elDefault.value) || 0);
+
+        var markedInt = defInt * (1 + markup);
+        var actualEur = tonnes * actualInt * factor * refPrice;
+        var defaultEur = tonnes * markedInt * factor * refPrice;
+        var gapEur = Math.max(0, defaultEur - actualEur);
+
+        outIntensity.textContent = markedInt.toFixed(3) + " tCO2e/t";
+        outActual.textContent = fmtEur(actualEur);
+        outDefault.textContent = fmtEur(defaultEur);
+        outGap.textContent = fmtEur(gapEur);
+      }
+
+      [elYear, elTonnes, elActual, elDefault].forEach(function (el) {
+        el.addEventListener("input", recalc);
+        el.addEventListener("change", recalc);
+      });
+      recalc();
+    })();
+  </script>
+</body>
+</html>
